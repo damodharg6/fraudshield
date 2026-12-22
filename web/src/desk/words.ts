@@ -28,8 +28,8 @@ export const categoryName = (code: string) => CATEGORY[code] ?? code;
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
-export const money = (cents: number) =>
-  (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
+export const money = (paise: number) =>
+  (paise / 100).toLocaleString("en-IN", { style: "currency", currency: "INR" });
 
 export const when = (iso: string) =>
   new Date(iso).toLocaleString("en-GB", {
@@ -43,7 +43,7 @@ export const when = (iso: string) =>
 export function percent(chance: number): string {
   if (chance < 0.001) return "less than 0.1%";
   if (chance > 0.999) return "more than 99.9%";
-  return `${(chance * 100).toFixed(chance < 0.1 ? 1 : 0)}%`;
+  return `${(chance * 100).toFixed(chance < 0.1 || chance > 0.99 ? 1 : 0)}%`;
 }
 
 export function timeSpan(seconds: number): string {
@@ -59,7 +59,7 @@ const times = (count: number, word: string) => `${count} ${word}${count === 1 ? 
 /** Says a feature as a fact about this payment. */
 export function fact(feature: Feature, v: FeatureValues, decision: Decision): string {
   const facts: Record<Feature, string> = {
-    amount_cents: `The amount is ${money(v.amountCents)}`,
+    amount_paise: `The amount is ${money(v.amountPaise)}`,
     category: `The kind of shop: ${categoryName(decision.category).toLowerCase()}`,
     hour_utc: `It happened at ${decision.paidAt.slice(11, 16)} UTC`,
     weekday: `It is a ${DAYS[v.weekday]}`,
@@ -68,14 +68,14 @@ export function fact(feature: Feature, v: FeatureValues, decision: Decision): st
     last_distance_km: `The last shop was ${km(v.lastDistanceKm)} away`,
     payments_1h: `${times(v.payments1h, "payment")} in the hour before`,
     payments_24h: `${times(v.payments24h, "payment")} in the 24 hours before`,
-    spent_24h_cents: `${money(v.spent24hCents)} spent in the 24 hours before`,
-    mean_amount_cents: `A usual payment of this card is ${money(v.meanAmountCents)}`,
+    spent_24h_paise: `${money(v.spent24hPaise)} spent in the 24 hours before`,
+    mean_amount_paise: `A usual payment of this card is ${money(v.meanAmountPaise)}`,
     amount_to_mean: `The amount is ${v.amountToMean.toFixed(1)} times the usual one`,
     category_payments: `${times(v.categoryPayments, "earlier payment")} in this kind of shop`,
-    category_mean_cents:
-      v.categoryMeanCents < 0
+    category_mean_paise:
+      v.categoryMeanPaise < 0
         ? "The card never paid in this kind of shop"
-        : `Usually ${money(v.categoryMeanCents)} in this kind of shop`,
+        : `Usually ${money(v.categoryMeanPaise)} in this kind of shop`,
   };
   return facts[feature];
 }

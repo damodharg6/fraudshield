@@ -144,7 +144,7 @@
   "fraud_missed": 0.0252,
   "reviews_per_1000_payments": 0.948,
   "honest_blocked_per_1000": 0.638,
-  "largest_live_difference": 5.67178362609333e-07
+  "largest_live_difference": 5.508722105140862e-07
  },
  "thefts": {
   "lightgbm": {
@@ -343,7 +343,7 @@
    0.9481,
    0.9321,
    0.9147,
-   0.8958,
+   0.8955,
    0.8648,
    0.8365,
    0.8013,

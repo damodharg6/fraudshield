@@ -19,7 +19,7 @@ spring:
         request.timeout.ms: 5000
   jackson:
     deserialization:
-      # Without this, 12.5 cents would silently become 12.
+      # Without this, 12.5 paise would silently become 12.
       accept-float-as-int: false
   threads:
     virtual:

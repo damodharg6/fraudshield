@@ -36,6 +36,7 @@ ROOT = Path(__file__).resolve().parents[3]
 GENERATOR = Path(os.environ.get("SPARKOV_FOLDER", ROOT / "data" / "sparkov"))
 OUTPUT = ROOT / "data" / "payments.parquet"
 CUSTOMERS_PER_PIECE = 100
+RUPEES_PER_DOLLAR = 90  # Sparkov makes US dollars. One fixed rate, so the data never changes.
 Piece = tuple[Path, str, Path, datetime, datetime, Path, int, int, int]
 
 
@@ -153,8 +154,8 @@ def combine(work: Path, output: Path) -> pl.DataFrame:
             payment_id="trans_num",
             card_id=pl.format("card-{}", pl.col("number").cast(text).str.zfill(4)),
             paid_at_ms=pl.col("unix_time").cast(pl.Int64) * 1000,
-            # Money is whole cents. Rounding first avoids 10.29 * 100 = 1028.99.
-            amount_cents=(pl.col("amt").cast(pl.Float64) * 100).round(0).cast(pl.Int64),
+            # Money is whole paise. Rounding first avoids 10.29 * 100 = 1028.99.
+            amount_paise=(pl.col("amt").cast(pl.Float64) * 100).round(0).cast(pl.Int64) * RUPEES_PER_DOLLAR,
             category="category",
             merchant=pl.col("merchant").str.strip_prefix("fraud_"),
             home_lat=pl.col("lat").cast(pl.Float64),

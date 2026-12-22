@@ -25,7 +25,7 @@ class Step:
     """An earlier payment, as the decision service remembers it."""
 
     paid_at_ms: int
-    amount_cents: int
+    amount_paise: int
     category: str
     seconds_since_last: int
     home_distance_km: float
@@ -85,7 +85,7 @@ def _step_features(history: list[Step]) -> Floats:
     table = np.full((len(history), len(FEATURES)), np.nan)
     for row, step in enumerate(history):
         values = {
-            "amount_cents": step.amount_cents,
+            "amount_paise": step.amount_paise,
             "category": CATEGORIES.index(step.category),
             "hour_utc": step.paid_at_ms // HOUR_MS % 24,
             "weekday": (step.paid_at_ms // DAY_MS + 3) % 7,

@@ -32,8 +32,8 @@ export class PracticeSystem implements FraudSystem {
     const system = new PracticeSystem(model, sample);
     for (const card of sample.cards) {
       const home = { lat: card.home[0], long: card.home[1] };
-      for (const [id, paidAtMs, cents, category, merchant, lat, long, fraud] of card.payments)
-        system.decide(card.id, home, { paidAtMs, cents, category, lat, long }, id, merchant, fraud === 1);
+      for (const [id, paidAtMs, paise, category, merchant, lat, long, fraud] of card.payments)
+        system.decide(card.id, home, { paidAtMs, paise, category, lat, long }, id, merchant, fraud === 1);
       await new Promise((resolve) => setTimeout(resolve)); // let the page breathe between two cards
     }
     return system;
@@ -70,10 +70,10 @@ export class PracticeSystem implements FraudSystem {
     known.item = { ...known.item, review: { verdict, reviewer: "You", note, reviewedAt: new Date().toISOString() } };
   }
 
-  async pay({ card, cents, category, hour, kmFromHome }: NewPayment): Promise<Item> {
+  async pay({ card, paise, category, hour, kmFromHome }: NewPayment): Promise<Item> {
     const last = this.payments.get(card.id)!.at(-1)!.paidAtMs;
     const place = awayFrom(card.home, kmFromHome);
-    const payment = { paidAtMs: nextTime(last, hour), cents, category: this.categories.indexOf(category), ...place };
+    const payment = { paidAtMs: nextTime(last, hour), paise, category: this.categories.indexOf(category), ...place };
     return this.decide(card.id, card.home, payment, `practice-${++this.count}`, "Your test shop");
   }
 
@@ -93,7 +93,7 @@ export class PracticeSystem implements FraudSystem {
         paymentId,
         cardId,
         paidAt: new Date(now.paidAtMs).toISOString(),
-        amountCents: now.cents,
+        amountPaise: now.paise,
         category: this.categories[now.category]!,
         merchant,
         outcome,
@@ -130,7 +130,7 @@ export function nextTime(lastMs: number, hour: number): number {
 }
 
 function toNames(v: number[]): FeatureValues {
-  const [amountCents, category, hourUtc, weekday, homeDistanceKm, secondsSinceLast, lastDistanceKm] = v as [
+  const [amountPaise, category, hourUtc, weekday, homeDistanceKm, secondsSinceLast, lastDistanceKm] = v as [
     number,
     number,
     number,
@@ -139,10 +139,10 @@ function toNames(v: number[]): FeatureValues {
     number,
     number,
   ];
-  const [payments1h, payments24h, spent24hCents, meanAmountCents, amountToMean, categoryPayments, categoryMeanCents] =
+  const [payments1h, payments24h, spent24hPaise, meanAmountPaise, amountToMean, categoryPayments, categoryMeanPaise] =
     v.slice(7) as [number, number, number, number, number, number, number];
   return {
-    amountCents,
+    amountPaise,
     category,
     hourUtc,
     weekday,
@@ -151,10 +151,10 @@ function toNames(v: number[]): FeatureValues {
     lastDistanceKm,
     payments1h,
     payments24h,
-    spent24hCents,
-    meanAmountCents,
+    spent24hPaise,
+    meanAmountPaise,
     amountToMean,
     categoryPayments,
-    categoryMeanCents,
+    categoryMeanPaise,
   };
 }

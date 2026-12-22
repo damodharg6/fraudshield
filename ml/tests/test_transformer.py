@@ -32,7 +32,7 @@ def test_the_model_cannot_see_later_payments() -> None:
 
 
 def test_step_numbers_are_small_and_never_missing() -> None:
-    rows = [payment(1), payment(2, at=START + 1, amount_cents=5_000_000, merchant_lat=60.0)]
+    rows = [payment(1), payment(2, at=START + 1, amount_paise=5_000_000, merchant_lat=60.0)]
     numbers = step_numbers(build_features(to_payments(pl.DataFrame(rows))))
     assert numbers.shape == (2, NUMBERS)
     assert np.isfinite(numbers).all()

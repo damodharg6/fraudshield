@@ -110,7 +110,7 @@ function Row({ item, isOpen, onOpen }: { item: Item; isOpen: boolean; onOpen: ()
         className={`number grid w-full cursor-pointer grid-cols-[1fr_auto] gap-x-3 border-l-8 px-3 py-2.5 text-left sheet-${decision.outcome} ${isOpen ? "border-carbon" : "border-transparent hover:border-faded"}`}
       >
         <span className="truncate font-semibold">{categoryName(decision.category)}</span>
-        <span className="font-semibold">{money(decision.amountCents)}</span>
+        <span className="font-semibold">{money(decision.amountPaise)}</span>
         <span className="text-sm">{when(decision.paidAt)}</span>
         <span className="text-sm">
           {review ? (review.verdict === "FRAUD" ? "Marked as fraud" : "Marked as genuine") : OUTCOME[decision.outcome]}

@@ -18,11 +18,11 @@ const sheet = () => within(screen.getByRole("article"));
 test("a payment gets a decision, reasons and an answer", async () => {
   const user = userEvent.setup();
   render(<Desk system={system} />);
-  await user.click(await screen.findByRole("button", { name: "$950 online at night" }));
+  await user.click(await screen.findByRole("button", { name: "₹85,500 online at night" }));
   await user.click(screen.getByRole("button", { name: "Pay" }));
-  expect(await sheet().findByRole("heading", { name: "$950.00" })).toBeTruthy();
+  expect(await sheet().findByRole("heading", { name: "₹85,500.00" })).toBeTruthy();
   expect(sheet().getByText("Stopped", { selector: "strong" })).toBeTruthy();
-  expect(sheet().getByText("The amount is $950.00")).toBeTruthy();
+  expect(sheet().getByText("The amount is ₹85,500.00")).toBeTruthy();
 
   await user.click(sheet().getByRole("button", { name: "Yes, mark as genuine" }));
   expect((await sheet().findByRole("status")).textContent).toContain("Marked as genuine by you");
@@ -32,7 +32,7 @@ test("a wrong amount is explained and not sent", async () => {
   const user = userEvent.setup();
   const pay = vi.spyOn(system, "pay");
   render(<Desk system={system} />);
-  const amount = await screen.findByLabelText("Amount in dollars");
+  const amount = await screen.findByLabelText("Amount in rupees");
   await user.clear(amount);
   await user.type(amount, "abc");
   await user.click(screen.getByRole("button", { name: "Pay" }));

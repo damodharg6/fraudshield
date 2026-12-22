@@ -37,7 +37,7 @@ def choose_review_cutoff(chance: Floats, block_from: float, reviews_per_1000: fl
     return float(waiting[int(len(chance) * reviews_per_1000 / 1000) - 1])
 
 
-def measure(labels: Labels, chance: Floats, amount_cents: Ints, cutoff: float) -> Scores:
+def measure(labels: Labels, chance: Floats, amount_paise: Ints, cutoff: float) -> Scores:
     stopped = chance >= cutoff
     caught = int((stopped & labels).sum())
     false_alarms = int((stopped & ~labels).sum())
@@ -47,7 +47,7 @@ def measure(labels: Labels, chance: Floats, amount_cents: Ints, cutoff: float) -
         precision=caught / max(int(stopped.sum()), 1),
         recall=caught / int(labels.sum()),
         false_alarms_per_1000=1000 * false_alarms / int((~labels).sum()),
-        fraud_money_caught=float(amount_cents[stopped & labels].sum() / amount_cents[labels].sum()),
+        fraud_money_caught=float(amount_paise[stopped & labels].sum() / amount_paise[labels].sum()),
     )
 
 

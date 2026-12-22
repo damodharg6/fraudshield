@@ -10,7 +10,7 @@ import java.util.List;
 record Examples(PaymentReceived payment, double[] expected) {
 
     static final List<String> NAMES = List.of(
-            "amount_cents",
+            "amount_paise",
             "category",
             "hour_utc",
             "weekday",
@@ -19,11 +19,11 @@ record Examples(PaymentReceived payment, double[] expected) {
             "last_distance_km",
             "payments_1h",
             "payments_24h",
-            "spent_24h_cents",
-            "mean_amount_cents",
+            "spent_24h_paise",
+            "mean_amount_paise",
             "amount_to_mean",
             "category_payments",
-            "category_mean_cents");
+            "category_mean_paise");
 
     static List<Examples> read() {
         try (var file = Examples.class.getResourceAsStream("/feature-examples.csv")) {

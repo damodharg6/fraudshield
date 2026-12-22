@@ -18,8 +18,8 @@ test("the browser gives the same chance and the same reasons as Python", () => {
   expect(examples.length).toBe(24);
   for (const example of examples) {
     const history = example.history.map(
-      ([paidAtMs, cents, category, secondsSinceLast, homeKm, lastKm]) =>
-        ({ paidAtMs, cents, category, secondsSinceLast, homeKm, lastKm }) as Step,
+      ([paidAtMs, paise, category, secondsSinceLast, homeKm, lastKm]) =>
+        ({ paidAtMs, paise, category, secondsSinceLast, homeKm, lastKm }) as Step,
     );
     const chance = model.chance(example.features, history);
     const reasons = model.reasons(example.features, chance);
@@ -41,11 +41,11 @@ test("the browser gives the same features as Python, for 600 payments", () => {
   );
   const cards = new Map<string, Payment[]>();
   for (const line of lines) {
-    const [, card, at, cents, category, homeLat, homeLong, lat, long, ...expected] = line.split(",");
+    const [, card, at, paise, category, homeLat, homeLong, lat, long, ...expected] = line.split(",");
     const past = cards.get(card!) ?? cards.set(card!, []).get(card!)!;
     const now = {
       paidAtMs: Number(at),
-      cents: Number(cents),
+      paise: Number(paise),
       category: categories.indexOf(category!),
       lat: Number(lat),
       long: Number(long),

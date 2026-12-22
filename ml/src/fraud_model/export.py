@@ -70,7 +70,7 @@ def history(data: Data, row: int) -> list[Step]:
     return [
         Step(
             paid_at_ms=int(p.paid_at_ms[past]),
-            amount_cents=int(p.amount_cents[past]),
+            amount_paise=int(p.amount_paise[past]),
             category=CATEGORIES[p.category[past]],
             seconds_since_last=int(data.features[past, column["seconds_since_last"]]),
             home_distance_km=float(data.features[past, column["home_distance_km"]]),
@@ -117,13 +117,13 @@ def write_java_examples(data: Data) -> None:
     had_fraud = np.array([p.is_fraud[start : start + 200].any() for start in first])
     starts = first[had_fraud & (count >= 200)][:3]
     places = ("home_lat", "home_long", "merchant_lat", "merchant_long")
-    head = ["payment_id", "card_id", "paid_at_ms", "amount_cents", "category", *places, *FEATURES]
+    head = ["payment_id", "card_id", "paid_at_ms", "amount_paise", "category", *places, *FEATURES]
     JAVA_EXAMPLES.parent.mkdir(parents=True, exist_ok=True)
     with JAVA_EXAMPLES.open("w", newline="") as file:
         writer = csv.writer(file, lineterminator="\n")
         writer.writerow(head)
         for row in (row for start in starts for row in range(start, start + 200)):
-            whole = [p.payment_id[row], p.card[row], p.paid_at_ms[row], p.amount_cents[row]]
+            whole = [p.payment_id[row], p.card[row], p.paid_at_ms[row], p.amount_paise[row]]
             decimals = [getattr(p, name)[row] for name in places] + list(data.features[row])
             writer.writerow(
                 [*whole, CATEGORIES[p.category[row]], *(repr(float(value)) for value in decimals)]

@@ -105,7 +105,7 @@ class PaymentApiIT {
     @CsvSource({
         "1250, 0, 400", // no money
         "1250, -5, 400",
-        "1250, 12.5, 400", // cents are whole
+        "1250, 12.5, 400", // paise are whole
         "card-0001, card-9999, 422", // unknown card
         "home, casino, 422", // unknown category
     })
@@ -141,11 +141,11 @@ class PaymentApiIT {
         return HTTP.send(request, BodyHandlers.ofString());
     }
 
-    private static String payment(String id, long cents) {
+    private static String payment(String id, long paise) {
         return """
-                {"paymentId": "%s", "cardId": "card-0001", "amountCents": %d, "category": "home",
+                {"paymentId": "%s", "cardId": "card-0001", "amountPaise": %d, "category": "home",
                  "merchant": "Corner Shop", "merchantLat": 40.5, "merchantLong": -73.5}
-                """.formatted(id, cents);
+                """.formatted(id, paise);
     }
 
     private static List<ConsumerRecord<String, String>> messages(String paymentId) {

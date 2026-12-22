@@ -6,7 +6,7 @@ const DAY = 24 * HOUR;
 const EARTH_RADIUS_KM = 6371;
 
 export const FEATURES = [
-  "amount_cents",
+  "amount_paise",
   "category",
   "hour_utc",
   "weekday",
@@ -15,11 +15,11 @@ export const FEATURES = [
   "last_distance_km",
   "payments_1h",
   "payments_24h",
-  "spent_24h_cents",
-  "mean_amount_cents",
+  "spent_24h_paise",
+  "mean_amount_paise",
   "amount_to_mean",
   "category_payments",
-  "category_mean_cents",
+  "category_mean_paise",
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 
@@ -30,14 +30,14 @@ export interface Place {
 
 export interface Payment extends Place {
   paidAtMs: number;
-  cents: number;
+  paise: number;
   category: number;
 }
 
 /** What the models need to know about an earlier payment. */
 export interface Step {
   paidAtMs: number;
-  cents: number;
+  paise: number;
   category: number;
   secondsSinceLast: number;
   homeKm: number;
@@ -47,12 +47,12 @@ export interface Step {
 /** @param history earlier payments of the card, oldest first, at most 50 */
 export function features(now: Payment, home: Place, history: Payment[]): number[] {
   const last = history.at(-1);
-  const sum = (list: Payment[]) => list.reduce((total, past) => total + past.cents, 0);
+  const sum = (list: Payment[]) => list.reduce((total, past) => total + past.paise, 0);
   const lastDay = history.filter((past) => past.paidAtMs >= now.paidAtMs - DAY);
   const sameCategory = history.filter((past) => past.category === now.category);
   const mean = last ? sum(history) / history.length : -1;
   return [
-    now.cents,
+    now.paise,
     now.category,
     hour(now.paidAtMs),
     weekday(now.paidAtMs),
@@ -63,7 +63,7 @@ export function features(now: Payment, home: Place, history: Payment[]): number[
     lastDay.length,
     sum(lastDay),
     mean,
-    last ? now.cents / Math.max(mean, 1) : -1,
+    last ? now.paise / Math.max(mean, 1) : -1,
     sameCategory.length,
     sameCategory.length ? sum(sameCategory) / sameCategory.length : -1,
   ];
@@ -75,7 +75,7 @@ export function steps(home: Place, history: Payment[]): Step[] {
     const before = history[index - 1];
     return {
       paidAtMs: past.paidAtMs,
-      cents: past.cents,
+      paise: past.paise,
       category: past.category,
       secondsSinceLast: before ? Math.floor((past.paidAtMs - before.paidAtMs) / 1000) : -1,
       homeKm: kilometres(home, past),

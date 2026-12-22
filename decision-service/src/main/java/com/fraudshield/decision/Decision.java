@@ -10,7 +10,7 @@ record Decision(
         String paymentId,
         String cardId,
         Instant paidAt,
-        long amountCents,
+        long amountPaise,
         String category,
         String merchant,
         Outcome outcome,

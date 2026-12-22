@@ -29,21 +29,21 @@ final class FeatureCalculator {
         long spent = 0;
         long spentInCategory = 0;
         for (PastPayment past : history) {
-            spent += past.amountCents();
+            spent += past.amountPaise();
             if (past.paidAtMs() >= at - HOUR_MS) lastHour++;
             if (past.paidAtMs() >= at - DAY_MS) {
                 lastDay++;
-                spentLastDay += past.amountCents();
+                spentLastDay += past.amountPaise();
             }
             if (past.category().equals(now.category())) {
                 sameCategory++;
-                spentInCategory += past.amountCents();
+                spentInCategory += past.amountPaise();
             }
         }
         PastPayment last = history.isEmpty() ? null : history.getLast();
         double mean = last == null ? -1 : (double) spent / history.size();
         return new Features(
-                now.amountCents(),
+                now.amountPaise(),
                 Category.ALL.indexOf(now.category()),
                 (int) Math.floorMod(Math.floorDiv(at, HOUR_MS), 24L),
                 (int) Math.floorMod(Math.floorDiv(at, DAY_MS) + 3, 7L), // 1 January 1970 was a Thursday
@@ -56,7 +56,7 @@ final class FeatureCalculator {
                 lastDay,
                 spentLastDay,
                 mean,
-                last == null ? -1 : now.amountCents() / Math.max(mean, 1),
+                last == null ? -1 : now.amountPaise() / Math.max(mean, 1),
                 sameCategory,
                 sameCategory == 0 ? -1 : (double) spentInCategory / sameCategory);
     }

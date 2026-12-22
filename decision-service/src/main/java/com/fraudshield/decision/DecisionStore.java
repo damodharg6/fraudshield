@@ -38,13 +38,13 @@ class DecisionStore {
     /** False if this payment already has a decision. The first decision always stays. */
     boolean save(PaymentReceived payment, Features features, Score score, Instant decidedAt) {
         return database.sql("""
-                        INSERT INTO decision (payment_id, card_id, paid_at, amount_cents, category, merchant,
+                        INSERT INTO decision (payment_id, card_id, paid_at, amount_paise, category, merchant,
                                               merchant_lat, merchant_long, outcome, chance, version, reasons, features,
                                               received_at, decided_at)
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?::jsonb, ?, ?)
                         ON CONFLICT (payment_id) DO NOTHING
                         """)
-                        .params(payment.paymentId(), payment.cardId(), time(payment.paidAtMs()), payment.amountCents())
+                        .params(payment.paymentId(), payment.cardId(), time(payment.paidAtMs()), payment.amountPaise())
                         .params(payment.category(), payment.merchant(), payment.merchantLat(), payment.merchantLong())
                         .params(score.outcome().name(), score.chance(), score.version())
                         .params(json.writeValueAsString(score.reasons()), json.writeValueAsString(features))
@@ -63,7 +63,7 @@ class DecisionStore {
     /** The newest payments of a card, to fill an empty memory. */
     List<PastPayment> recentPayments(String cardId, int limit) {
         return database.sql("""
-                        SELECT payment_id, paid_at, amount_cents, category, merchant_lat, merchant_long,
+                        SELECT payment_id, paid_at, amount_paise, category, merchant_lat, merchant_long,
                                (features ->> 'secondsSinceLast')::bigint, (features ->> 'homeDistanceKm')::float8,
                                (features ->> 'lastDistanceKm')::float8
                         FROM decision WHERE card_id = ? ORDER BY paid_at DESC, payment_id DESC LIMIT ?
@@ -87,7 +87,7 @@ class DecisionStore {
                 row.getString("payment_id"),
                 row.getString("card_id"),
                 row.getTimestamp("paid_at").toInstant(),
-                row.getLong("amount_cents"),
+                row.getLong("amount_paise"),
                 row.getString("category"),
                 row.getString("merchant"),
                 Outcome.valueOf(row.getString("outcome")),

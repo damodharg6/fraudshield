@@ -82,11 +82,11 @@ function Film() {
         muted
         playsInline
         preload="none"
-        poster="film/poster.jpg"
+        poster="film/poster.jpg?v=rupees"
         aria-label="A one-minute film of the review desk"
       >
-        <source src="film/demo.mp4" type="video/mp4" />
-        <a href="film/demo.mp4">Download the film</a>
+        <source src="film/demo.mp4?v=rupees" type="video/mp4" />
+        <a href="film/demo.mp4?v=rupees">Download the film</a>
       </video>
     </section>
   );
@@ -285,7 +285,10 @@ function Limits() {
     <section>
       <h2 className="text-4xl">What it cannot do</h2>
       <ul className="mt-5 grid max-w-5xl gap-x-16 gap-y-5 text-lg md:grid-cols-2">
-        <li>The payments are simulated. Real thieves change what they do, so real fraud is harder to find.</li>
+        <li>
+          The payments are simulated, with American spending habits and every dollar turned into ₹90. Real thieves also
+          change what they do, so real fraud is harder to find.
+        </li>
         <li>
           The limit for stopping was set so that 90% of the stopped payments are fraud. In later months it was{" "}
           {percent(scores.mix.precision)}. It has to be checked and set again from time to time.

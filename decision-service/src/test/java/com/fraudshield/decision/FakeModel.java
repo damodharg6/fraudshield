@@ -36,7 +36,7 @@ final class FakeModel implements AutoCloseable {
             }
             byte[] body = """
                     {"chance": %s, "reviewFrom": 0.2, "blockFrom": 0.6, "version": "fake-1",
-                     "reasons": [{"feature": "amount_cents", "weight": 1.5}]}
+                     "reasons": [{"feature": "amount_paise", "weight": 1.5}]}
                     """.formatted(chance).getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().add("Content-Type", "application/json");
             exchange.sendResponseHeaders(status, body.length);

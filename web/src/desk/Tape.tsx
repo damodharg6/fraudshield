@@ -10,9 +10,9 @@ const STEP = 12;
 export function Tape({ before, now }: { before: Item[]; now: Item }) {
   const [shown, setShown] = useState<Item | null>(null);
   const items = [...before].reverse().concat(now);
-  const most = Math.max(...items.map((item) => item.decision.amountCents));
+  const most = Math.max(...items.map((item) => item.decision.amountPaise));
   // A square root keeps small payments visible next to a very large one.
-  const height = (item: Item) => Math.max(5, Math.sqrt(item.decision.amountCents / most) * HEIGHT);
+  const height = (item: Item) => Math.max(5, Math.sqrt(item.decision.amountPaise / most) * HEIGHT);
   const width = 51 * STEP;
   const offset = (51 - items.length) * STEP;
   const { decision } = shown ?? now;
@@ -47,7 +47,7 @@ export function Tape({ before, now }: { before: Item[]; now: Item }) {
         })}
       </svg>
       <p className="number mt-2 min-h-12 text-sm">
-        <strong>{shown && shown !== now ? "Earlier payment" : "This payment"}:</strong> {money(decision.amountCents)} at{" "}
+        <strong>{shown && shown !== now ? "Earlier payment" : "This payment"}:</strong> {money(decision.amountPaise)} at{" "}
         {decision.merchant}, {when(decision.paidAt)}
       </p>
       <details className="text-sm">
@@ -67,7 +67,7 @@ export function Tape({ before, now }: { before: Item[]; now: Item }) {
               {before.map(({ decision: past }) => (
                 <tr key={past.paymentId} className="border-t border-line">
                   <td className="px-3 py-1.5 whitespace-nowrap">{when(past.paidAt)}</td>
-                  <td className="px-3 py-1.5">{money(past.amountCents)}</td>
+                  <td className="px-3 py-1.5">{money(past.amountPaise)}</td>
                   <td className="px-3 py-1.5">{categoryName(past.category)}</td>
                   <td className="px-3 py-1.5">{OUTCOME[past.outcome]}</td>
                 </tr>

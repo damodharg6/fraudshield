@@ -31,13 +31,13 @@ export class ServerSystem implements FraudSystem {
     await ask(`/api/decisions/${encodeURIComponent(paymentId)}/review`, { verdict, note, reviewer: "Review desk" });
   }
 
-  async pay({ card, cents, category, hour, kmFromHome }: NewPayment): Promise<Item> {
+  async pay({ card, paise, category, hour, kmFromHome }: NewPayment): Promise<Item> {
     const place = awayFrom(card.home, kmFromHome);
     const paymentId = crypto.randomUUID();
     await ask("/api/payments", {
       paymentId,
       cardId: card.id,
-      amountCents: cents,
+      amountPaise: paise,
       category,
       merchant: "Your test shop",
       merchantLat: place.lat,

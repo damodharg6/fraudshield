@@ -2,6 +2,9 @@ import { type Feature, FEATURES, hour, type Step, weekday } from "./features";
 import { Transformer } from "./transformer";
 import { Trees } from "./trees";
 
+/** Paise. The same number as MONEY_UNIT in schema.py. */
+const MONEY_UNIT = 90;
+
 export interface Settings {
   version: string;
   transformer_share: number;
@@ -25,7 +28,8 @@ export class Model {
 
   static async load(folder: string): Promise<Model> {
     const get = async (name: string) => {
-      const answer = await fetch(folder + name);
+      // Asks if the saved copy is still the newest, so files of two versions are never mixed.
+      const answer = await fetch(folder + name, { cache: "no-cache" });
       if (!answer.ok) throw new Error(`Could not load ${name}: ${answer.status}`);
       return answer;
     };
@@ -72,7 +76,7 @@ function newestStep(values: number[]): Step & { hour: number; weekday: number } 
     paidAtMs: 0,
     hour: value("hour_utc"),
     weekday: value("weekday"),
-    cents: value("amount_cents"),
+    paise: value("amount_paise"),
     category: value("category"),
     secondsSinceLast: value("seconds_since_last"),
     homeKm: value("home_distance_km"),
@@ -85,7 +89,7 @@ function stepNumbers(step: Step & { hour?: number; weekday?: number }): number[]
   const hourAngle = (2 * Math.PI * (step.hour ?? hour(step.paidAtMs))) / 24;
   const dayAngle = (2 * Math.PI * (step.weekday ?? weekday(step.paidAtMs))) / 7;
   return [
-    Math.log1p(step.cents) / 2 - 4,
+    Math.log1p(step.paise / MONEY_UNIT) / 2 - 4,
     Math.sin(hourAngle),
     Math.cos(hourAngle),
     Math.sin(dayAngle),

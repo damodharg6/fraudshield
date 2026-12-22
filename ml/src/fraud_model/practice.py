@@ -42,7 +42,7 @@ def main() -> int:
                     [
                         str(p.payment_id[row]),
                         int(p.paid_at_ms[row]),
-                        int(p.amount_cents[row]),
+                        int(p.amount_paise[row]),
                         int(p.category[row]),
                         merchants.row(by_predicate=pl.col("payment_id") == p.payment_id[row])[1],
                         round(float(p.merchant_lat[row]), 4),
@@ -70,7 +70,7 @@ def main() -> int:
                 "history": [
                     [
                         s.paid_at_ms,
-                        s.amount_cents,
+                        s.amount_paise,
                         CATEGORIES.index(s.category),
                         s.seconds_since_last,
                         s.home_distance_km,

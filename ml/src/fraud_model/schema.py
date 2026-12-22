@@ -5,6 +5,7 @@ from numpy.typing import NDArray
 
 HISTORY = 50  # how many earlier payments of a card we look at
 STEPS = HISTORY + 1  # those, and the payment itself
+MONEY_UNIT = 90  # paise. Logarithms count money in this unit, so "no money" and a small payment stay close.
 
 # The position in this list is the code the models learned. Category.java has the same order.
 CATEGORIES = (
@@ -25,7 +26,7 @@ CATEGORIES = (
 )
 
 FEATURES = (
-    "amount_cents",
+    "amount_paise",
     "category",
     "hour_utc",
     "weekday",
@@ -34,11 +35,11 @@ FEATURES = (
     "last_distance_km",
     "payments_1h",
     "payments_24h",
-    "spent_24h_cents",
-    "mean_amount_cents",
+    "spent_24h_paise",
+    "mean_amount_paise",
     "amount_to_mean",
     "category_payments",
-    "category_mean_cents",
+    "category_mean_paise",
 )
 
 Floats = NDArray[np.float64]

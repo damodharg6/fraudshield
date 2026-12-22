@@ -53,7 +53,7 @@ goes to a person, and 2.5% is missed. A person checks
   a new bank?".
 - The mix uses 70% transformer and 30% LightGBM, chosen on the validation months.
 - The live service gives the same chance as training on 2,000 test payments. The largest difference is
-  5.7e-07.
+  5.5e-07.
 
 ## How long does one score take?
 

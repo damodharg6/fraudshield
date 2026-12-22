@@ -26,7 +26,7 @@ def payment(number: int, card: str = "a", at: int = START, **changes: object) ->
         "payment_id": f"p{number:05}",
         "card_id": card,
         "paid_at_ms": at,
-        "amount_cents": 1000,
+        "amount_paise": 1000,
         "category": "travel",
         "home_lat": 17.4,
         "home_long": 78.5,
@@ -53,13 +53,13 @@ def slow_features(now: dict, past: list[dict]) -> dict[str, float]:  # type: ign
         return 2 * EARTH_RADIUS_KM * math.asin(math.sqrt(h))
 
     past = past[-HISTORY:]
-    at, amount = now["paid_at_ms"], now["amount_cents"]
+    at, amount = now["paid_at_ms"], now["amount_paise"]
     shop = (now["merchant_lat"], now["merchant_long"])
     day = [p for p in past if p["paid_at_ms"] >= at - DAY_MS]
-    same = [p["amount_cents"] for p in past if p["category"] == now["category"]]
-    mean = sum(p["amount_cents"] for p in past) / len(past) if past else -1
+    same = [p["amount_paise"] for p in past if p["category"] == now["category"]]
+    mean = sum(p["amount_paise"] for p in past) / len(past) if past else -1
     return {
-        "amount_cents": amount,
+        "amount_paise": amount,
         "category": CATEGORIES.index(now["category"]),
         "hour_utc": at // HOUR_MS % 24,
         "weekday": (at // DAY_MS + 3) % 7,
@@ -68,11 +68,11 @@ def slow_features(now: dict, past: list[dict]) -> dict[str, float]:  # type: ign
         "last_distance_km": (km((past[-1]["merchant_lat"], past[-1]["merchant_long"]), shop) if past else -1),
         "payments_1h": sum(p["paid_at_ms"] >= at - HOUR_MS for p in past),
         "payments_24h": len(day),
-        "spent_24h_cents": sum(p["amount_cents"] for p in day),
-        "mean_amount_cents": mean,
+        "spent_24h_paise": sum(p["amount_paise"] for p in day),
+        "mean_amount_paise": mean,
         "amount_to_mean": amount / mean if past else -1,
         "category_payments": len(same),
-        "category_mean_cents": sum(same) / len(same) if same else -1,
+        "category_mean_paise": sum(same) / len(same) if same else -1,
     }
 
 
@@ -83,7 +83,7 @@ def test_agrees_with_the_slow_calculation_on_random_payments() -> None:
             number,
             card=chance.choice("abc"),
             at=START + chance.randrange(20 * DAY_MS) // 1000 * 1000,
-            amount_cents=chance.randrange(100, 90_000),
+            amount_paise=chance.randrange(100, 90_000),
             category=chance.choice(CATEGORIES),
             merchant_lat=17.4 + chance.uniform(-1, 1),
             merchant_long=78.5 + chance.uniform(-1, 1),
@@ -98,13 +98,13 @@ def test_agrees_with_the_slow_calculation_on_random_payments() -> None:
 
 def test_first_payment_has_no_history() -> None:
     [first] = features([payment(1)])
-    assert first["seconds_since_last"] == first["mean_amount_cents"] == -1
+    assert first["seconds_since_last"] == first["mean_amount_paise"] == -1
     assert first["payments_24h"] == first["category_payments"] == 0
 
 
 def test_a_later_payment_never_changes_an_earlier_one() -> None:
     before = [payment(1), payment(2, at=START + HOUR_MS)]
-    later = payment(3, at=START + 2 * HOUR_MS, amount_cents=9_000_000)
+    later = payment(3, at=START + 2 * HOUR_MS, amount_paise=9_000_000)
     assert features([*before, later])[:2] == features(before)
 
 
@@ -121,10 +121,10 @@ def test_the_window_includes_exactly_one_hour() -> None:
 
 
 def test_only_the_last_50_payments_count() -> None:
-    rows = [payment(n, at=START + n * 1000, amount_cents=n * 100) for n in range(1, 61)]
+    rows = [payment(n, at=START + n * 1000, amount_paise=n * 100) for n in range(1, 61)]
     last = features(rows)[-1]
     assert last["payments_1h"] == HISTORY
-    assert last["mean_amount_cents"] == np.mean([n * 100 for n in range(10, 60)])
+    assert last["mean_amount_paise"] == np.mean([n * 100 for n in range(10, 60)])
 
 
 def test_an_unknown_category_stops_the_work() -> None:

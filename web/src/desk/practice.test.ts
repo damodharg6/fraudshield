@@ -11,7 +11,7 @@ beforeAll(async () => {
 
 const payment = (part: Partial<NewPayment>): NewPayment => ({
   card: system.cards[0]!,
-  cents: system.cards[0]!.usualCents,
+  paise: system.cards[0]!.usualPaise,
   category: "grocery_pos",
   hour: 12,
   kmFromHome: 8,
@@ -37,7 +37,7 @@ test("the decisions are the ones Python's scores give", async () => {
 
 test("a usual payment is approved and a large one at night is stopped", async () => {
   expect((await system.pay(payment({}))).decision.outcome).toBe("APPROVE");
-  const night = await system.pay(payment({ cents: 95_000, category: "shopping_net", hour: 23 }));
+  const night = await system.pay(payment({ paise: 85_500_00, category: "shopping_net", hour: 23 }));
   expect(night.decision.outcome).toBe("BLOCK");
   expect(night.decision.reasons.length).toBeGreaterThan(0);
   expect((await system.before(night.decision.paymentId)).length).toBe(50);

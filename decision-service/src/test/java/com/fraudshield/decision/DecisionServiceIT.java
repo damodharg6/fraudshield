@@ -131,7 +131,7 @@ class DecisionServiceIT {
     @Test
     void aBrokenMessageIsPutAsideAndTheNextPaymentIsDecided() {
         String card = newCard();
-        String broken = "{\"paymentId\": \"" + UUID.randomUUID() + "\", \"amountCents\": -1}";
+        String broken = "{\"paymentId\": \"" + UUID.randomUUID() + "\", \"amountPaise\": -1}";
         kafka.send(Topics.PAYMENTS, card, broken).join();
         PaymentReceived good = payment(card, 1);
         send(good);
@@ -154,7 +154,7 @@ class DecisionServiceIT {
         send(afterwards);
         Decision byModel = waitFor(afterwards);
         assertThat(byModel.outcome()).isEqualTo(Outcome.BLOCK);
-        assertThat(get("/decisions/" + afterwards.paymentId())).contains("\"BLOCK\"", "0.97", "amount_cents");
+        assertThat(get("/decisions/" + afterwards.paymentId())).contains("\"BLOCK\"", "0.97", "amount_paise");
     }
 
     @Test

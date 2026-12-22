@@ -22,10 +22,10 @@ export function Sheet({ item, system, onReviewed }: { item: Item; system: FraudS
   return (
     <article
       id="sheet"
-      aria-label={`Payment of ${money(decision.amountCents)}`} className={`sheet sheet-${decision.outcome} px-5 pb-7 sm:px-8`}>
+      aria-label={`Payment of ${money(decision.amountPaise)}`} className={`sheet sheet-${decision.outcome} px-5 pb-7 sm:px-8`}>
       <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2 pt-4">
         <div>
-          <h2 className="number text-5xl">{money(decision.amountCents)}</h2>
+          <h2 className="number text-5xl">{money(decision.amountPaise)}</h2>
           <p className="mt-2">
             {decision.merchant}, {categoryName(decision.category).toLowerCase()}
             <br />

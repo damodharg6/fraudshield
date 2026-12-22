@@ -24,7 +24,7 @@ class Message(BaseModel):
 
 class PastPayment(Message):
     paid_at_ms: int
-    amount_cents: int
+    amount_paise: int
     category: Literal[CATEGORIES]  # type: ignore[valid-type]
     seconds_since_last: int
     home_distance_km: float

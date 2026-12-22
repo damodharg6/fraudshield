@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from fraud_model.schema import FEATURES, HISTORY, STEPS, Floats, Floats32, Ints
+from fraud_model.schema import FEATURES, HISTORY, MONEY_UNIT, STEPS, Floats, Floats32, Ints
 
 if TYPE_CHECKING:
     from fraud_model.features import Payments
@@ -23,7 +23,7 @@ def step_numbers(features: Floats) -> Floats32:
     day = 2 * np.pi * column["weekday"] / 7
     # Logarithms, because 10 to 100 matters as much as 1,000 to 10,000. The constants bring values near 0.
     numbers = (
-        np.log1p(column["amount_cents"]) / 2 - 4,
+        np.log1p(column["amount_paise"] / MONEY_UNIT) / 2 - 4,
         np.sin(hour),
         np.cos(hour),
         np.sin(day),

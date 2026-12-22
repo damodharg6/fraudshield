@@ -9,7 +9,7 @@ import com.fraudshield.events.PaymentReceived;
 record PastPayment(
         String paymentId,
         long paidAtMs,
-        long amountCents,
+        long amountPaise,
         String category,
         double merchantLat,
         double merchantLong,
@@ -21,7 +21,7 @@ record PastPayment(
         return new PastPayment(
                 payment.paymentId(),
                 payment.paidAtMs(),
-                payment.amountCents(),
+                payment.amountPaise(),
                 payment.category(),
                 payment.merchantLat(),
                 payment.merchantLong(),

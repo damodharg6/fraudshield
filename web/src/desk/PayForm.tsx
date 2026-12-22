@@ -12,13 +12,13 @@ interface Draft {
 const IDEAS: { name: string; draft: (card: Card) => Draft }[] = [
   {
     name: "Usual groceries",
-    draft: (card) => ({ amount: dollars(card.usualCents), category: "grocery_pos", hour: 12, km: 8 }),
+    draft: (card) => ({ amount: rupees(card.usualPaise), category: "grocery_pos", hour: 12, km: 8 }),
   },
-  { name: "$950 online at night", draft: () => ({ amount: "950", category: "shopping_net", hour: 23, km: 40 }) },
-  { name: "$320 of groceries at 2 am", draft: () => ({ amount: "320", category: "grocery_pos", hour: 2, km: 70 }) },
+  { name: "₹85,500 online at night", draft: () => ({ amount: "85500", category: "shopping_net", hour: 23, km: 40 }) },
+  { name: "₹28,800 of groceries at 2 am", draft: () => ({ amount: "28800", category: "grocery_pos", hour: 2, km: 70 }) },
 ];
 
-const dollars = (cents: number) => (cents / 100).toFixed(2);
+const rupees = (paise: number) => (paise / 100).toFixed(2);
 
 export function PayForm({ system, onPaid }: { system: FraudSystem; onPaid: (item: Item) => void }) {
   const [card, setCard] = useState(system.cards[0]!);
@@ -29,12 +29,12 @@ export function PayForm({ system, onPaid }: { system: FraudSystem; onPaid: (item
 
   async function pay(event: FormEvent) {
     event.preventDefault();
-    const cents = Math.round(Number(draft.amount) * 100);
-    if (!(cents > 0)) return setProblem("Enter an amount above 0, for example 25.00.");
+    const paise = Math.round(Number(draft.amount) * 100);
+    if (!(paise > 0)) return setProblem("Enter an amount above 0, for example 500.00.");
     setProblem("");
     setSending(true);
     try {
-      const payment: NewPayment = { card, cents, category: draft.category, hour: draft.hour, kmFromHome: draft.km };
+      const payment: NewPayment = { card, paise, category: draft.category, hour: draft.hour, kmFromHome: draft.km };
       onPaid(await system.pay(payment));
     } catch (error) {
       setProblem(error instanceof Error ? error.message : String(error));
@@ -68,13 +68,13 @@ export function PayForm({ system, onPaid }: { system: FraudSystem; onPaid: (item
           >
             {system.cards.map((other) => (
               <option key={other.id} value={other.id}>
-                {other.id}, usually {money(other.usualCents)}
+                {other.id}, usually {money(other.usualPaise)}
               </option>
             ))}
           </select>
         </label>
         <label>
-          Amount in dollars
+          Amount in rupees
           <input
             className="field number mt-1"
             inputMode="decimal"

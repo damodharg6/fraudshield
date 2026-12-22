@@ -65,7 +65,7 @@ def body(at: datetime) -> dict:
     return {
         "paymentId": str(uuid.uuid4()),
         "cardId": "card-0999",
-        "amountCents": 3000,
+        "amountPaise": 3000,
         "category": "home",
         "merchant": "Test Shop",
         "merchantLat": 40.0,

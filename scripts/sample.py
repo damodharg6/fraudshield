@@ -42,11 +42,11 @@ def block_from() -> float:
 
 
 def request_of(card: str, payment: list, categories: list[str]) -> dict:
-    payment_id, paid_at_ms, cents, category, merchant, lat, long, *_ = payment
+    payment_id, paid_at_ms, paise, category, merchant, lat, long, *_ = payment
     return {
         "paymentId": payment_id,
         "cardId": card,
-        "amountCents": cents,
+        "amountPaise": paise,
         "category": categories[category],
         "merchant": merchant,
         "merchantLat": lat,

@@ -2,7 +2,7 @@ package com.fraudshield.decision;
 
 /** What the model sees. Names, order and rules must match FEATURES in features.py. */
 record Features(
-        long amountCents,
+        long amountPaise,
         int category,
         int hourUtc,
         int weekday,
@@ -11,15 +11,15 @@ record Features(
         double lastDistanceKm,
         int payments1h,
         int payments24h,
-        long spent24hCents,
-        double meanAmountCents,
+        long spent24hPaise,
+        double meanAmountPaise,
         double amountToMean,
         int categoryPayments,
-        double categoryMeanCents) {
+        double categoryMeanPaise) {
 
     double[] toArray() {
         return new double[] {
-            amountCents,
+            amountPaise,
             category,
             hourUtc,
             weekday,
@@ -28,11 +28,11 @@ record Features(
             lastDistanceKm,
             payments1h,
             payments24h,
-            spent24hCents,
-            meanAmountCents,
+            spent24hPaise,
+            meanAmountPaise,
             amountToMean,
             categoryPayments,
-            categoryMeanCents
+            categoryMeanPaise
         };
     }
 }

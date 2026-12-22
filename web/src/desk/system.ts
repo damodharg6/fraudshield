@@ -6,7 +6,7 @@ export type Show = "waiting" | "blocked" | "all";
 
 /** Named as the decision service names them. */
 export interface FeatureValues {
-  amountCents: number;
+  amountPaise: number;
   category: number;
   hourUtc: number;
   weekday: number;
@@ -15,18 +15,18 @@ export interface FeatureValues {
   lastDistanceKm: number;
   payments1h: number;
   payments24h: number;
-  spent24hCents: number;
-  meanAmountCents: number;
+  spent24hPaise: number;
+  meanAmountPaise: number;
   amountToMean: number;
   categoryPayments: number;
-  categoryMeanCents: number;
+  categoryMeanPaise: number;
 }
 
 export interface Decision {
   paymentId: string;
   cardId: string;
   paidAt: string;
-  amountCents: number;
+  amountPaise: number;
   category: string;
   merchant: string;
   outcome: Outcome;
@@ -54,12 +54,12 @@ export interface Item {
 export interface Card {
   id: string;
   home: { lat: number; long: number };
-  usualCents: number;
+  usualPaise: number;
 }
 
 export interface NewPayment {
   card: Card;
-  cents: number;
+  paise: number;
   category: string;
   /** Hour of the day in UTC. */
   hour: number;

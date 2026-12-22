@@ -20,7 +20,7 @@ import numpy as np
 import polars as pl
 
 from fraud_model.features import Payments, build_features, to_payments
-from fraud_model.schema import CATEGORIES, FEATURES, Floats, Mask, mix_chances
+from fraud_model.schema import CATEGORIES, FEATURES, MONEY_UNIT, Floats, Mask, mix_chances
 from fraud_model.scores import choose_cutoff, measure
 from fraud_model.split import split_by_time
 
@@ -53,7 +53,7 @@ def save(name: str, data: Data, chance: Floats) -> None:
 
 
 def report(name: str, data: Data, chance: Floats) -> dict[str, dict[str, float]]:
-    amount = data.payments.amount_cents
+    amount = data.payments.amount_paise
     cutoff = choose_cutoff(data.labels[data.validation], chance[data.validation], PRECISION)
     result = {
         part: measure(data.labels[rows], chance[rows], amount[rows], cutoff).as_dict()
@@ -69,8 +69,8 @@ def rules(data: Data) -> None:
     column = {name: data.features[:, index] for index, name in enumerate(FEATURES)}
     night = (column["hour_utc"] >= 22) | (column["hour_utc"] < 4)
     large = column["amount_to_mean"] >= 4
-    risky = (large & (column["amount_cents"] >= 20_000)) | (night & (column["amount_cents"] >= 15_000))
-    amount = data.payments.amount_cents
+    risky = (large & (column["amount_paise"] >= 18_000_00)) | (night & (column["amount_paise"] >= 13_500_00))
+    amount = data.payments.amount_paise
     result = {
         part: measure(data.labels[rows], risky[rows].astype(np.float64), amount[rows], 0.5).as_dict()
         for part, rows in (("validation", data.validation), ("test", data.test))
@@ -96,7 +96,8 @@ def _for_linear_model(features: Floats) -> Floats:
     """Logarithms for long-tailed values, and one yes/no column for each category and for night."""
     column = {name: features[:, index] for index, name in enumerate(FEATURES)}
     long_tailed = [name for name in FEATURES if name not in ("category", "hour_utc", "weekday")]
-    parts = [np.log1p(np.maximum(column[name], 0)) for name in long_tailed]
+    unit = {name: MONEY_UNIT if name.endswith("_paise") else 1 for name in long_tailed}
+    parts = [np.log1p(np.maximum(column[name], 0) / unit[name]) for name in long_tailed]
     parts += [column["category"] == code for code in range(len(CATEGORIES))]
     parts.append((column["hour_utc"] >= 22) | (column["hour_utc"] < 4))
     return np.column_stack([np.asarray(part, dtype=np.float64) for part in parts])

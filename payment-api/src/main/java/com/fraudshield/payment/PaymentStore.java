@@ -32,12 +32,12 @@ class PaymentStore {
     /** False if a payment with this ID already exists. The database decides, so two requests cannot both win. */
     boolean savePayment(PaymentReceived p) {
         return database.sql("""
-                        INSERT INTO payment (payment_id, card_id, paid_at, amount_cents, category, merchant,
+                        INSERT INTO payment (payment_id, card_id, paid_at, amount_paise, category, merchant,
                                              merchant_lat, merchant_long, received_at)
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                         ON CONFLICT (payment_id) DO NOTHING
                         """)
-                        .params(p.paymentId(), p.cardId(), time(p.paidAtMs()), p.amountCents(), p.category(), p.merchant())
+                        .params(p.paymentId(), p.cardId(), time(p.paidAtMs()), p.amountPaise(), p.category(), p.merchant())
                         .params(p.merchantLat(), p.merchantLong(), time(p.receivedAtMs()))
                         .update()
                 == 1;
@@ -46,10 +46,10 @@ class PaymentStore {
     boolean isSamePayment(PaymentReceived p, boolean compareTime) {
         return database.sql("""
                         SELECT count(*) FROM payment
-                        WHERE payment_id = ? AND card_id = ? AND amount_cents = ? AND category = ? AND merchant = ?
+                        WHERE payment_id = ? AND card_id = ? AND amount_paise = ? AND category = ? AND merchant = ?
                           AND merchant_lat = ? AND merchant_long = ? AND (paid_at = ? OR NOT ?)
                         """)
-                        .params(p.paymentId(), p.cardId(), p.amountCents(), p.category(), p.merchant())
+                        .params(p.paymentId(), p.cardId(), p.amountPaise(), p.category(), p.merchant())
                         .params(p.merchantLat(), p.merchantLong(), time(p.paidAtMs()), compareTime)
                         .query(Integer.class)
                         .single()

@@ -15,7 +15,7 @@ export function Slips() {
             key={slip.paymentId}
             type="button"
             aria-pressed={depth === 0}
-            aria-label={`${OUTCOME[slip.outcome as Outcome]}: ${money(slip.amountCents)}`}
+            aria-label={`${OUTCOME[slip.outcome as Outcome]}: ${money(slip.amountPaise)}`}
             onClick={() => setFront(depth === 0 ? (front + 1) % slips.length : index)}
             className="cursor-pointer text-left transition-transform duration-300 [grid-area:stack] motion-reduce:transition-none"
             style={{ zIndex: 3 - depth, transform: `translate(calc(${depth} * var(--aside)), ${depth * 3.1}rem)` }}
@@ -23,7 +23,7 @@ export function Slips() {
             <span className="block drop-shadow-[0_2px_0_rgb(27_37_96/0.35)]">
               <span className={`sheet sheet-${slip.outcome} flex h-[21rem] flex-col px-6 pb-3 sm:px-8`}>
                 <span className={depth === 0 ? "" : "invisible"}>
-                <span className="number mt-3 block text-5xl font-bold [font-stretch:116%]">{money(slip.amountCents)}</span>
+                <span className="number mt-3 block text-5xl font-bold [font-stretch:116%]">{money(slip.amountPaise)}</span>
                 <span className="mt-1 block">
                   {categoryName(slip.category)}, {when(slip.paidAt)}
                 </span>

@@ -14,7 +14,7 @@ import java.time.Instant;
 record PaymentRequest(
         @NotNull @Pattern(regexp = "[A-Za-z0-9-]{1,64}") String paymentId,
         @NotBlank @Size(max = 32) String cardId,
-        @NotNull @Positive @Max(100_000_000_00L) Long amountCents,
+        @NotNull @Positive @Max(100_000_000_00L) Long amountPaise,
         @NotBlank String category,
         @NotBlank @Size(max = 120) String merchant,
         @NotNull @DecimalMin("-90") @DecimalMax("90") Double merchantLat,

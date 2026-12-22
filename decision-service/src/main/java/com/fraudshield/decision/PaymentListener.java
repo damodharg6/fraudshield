@@ -52,7 +52,7 @@ class PaymentListener {
                 || payment.paymentId() == null
                 || payment.cardId() == null
                 || payment.merchant() == null
-                || payment.amountCents() <= 0
+                || payment.amountPaise() <= 0
                 || !Category.ALL.contains(payment.category()))
             throw new BrokenMessageException("This payment is not complete", null);
         return payment;

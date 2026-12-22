@@ -2,16 +2,16 @@
   {
     "paymentId": "b4412c2e1b2634198682f60f8c73b45f",
     "paidAt": "2025-12-13T02:32:21.000Z",
-    "amountCents": 30513,
+    "amountPaise": 2746170,
     "category": "grocery_pos",
     "outcome": "BLOCK",
     "chance": 0.9993,
-    "why": "Three times this card's usual payment, in the middle of the night. Its groceries normally cost about $91."
+    "why": "Three times this card's usual payment, in the middle of the night. Its groceries normally cost about ₹8,150."
   },
   {
     "paymentId": "07d4bbc73f295be25b2c1a598d5e07f6",
     "paidAt": "2025-11-26T18:24:23.000Z",
-    "amountCents": 109032,
+    "amountPaise": 9812880,
     "category": "shopping_net",
     "outcome": "REVIEW",
     "chance": 0.121,
@@ -20,7 +20,7 @@
   {
     "paymentId": "54121dce1813ded0f172c5de5dde8fab",
     "paidAt": "2025-12-09T11:34:53.000Z",
-    "amountCents": 31950,
+    "amountPaise": 2875500,
     "category": "food_dining",
     "outcome": "APPROVE",
     "chance": 0.0002,

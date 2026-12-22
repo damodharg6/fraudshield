@@ -25,7 +25,7 @@ export default function () {
   const payment = {
     paymentId: `${__ENV.RUN}-${__VU}-${__ITER}`,
     cardId,
-    amountCents: Math.round(200 + 9000 * Math.random() ** 2),
+    amountPaise: Math.round(18_000 + 810_000 * Math.random() ** 2),
     category: categories[Math.floor(Math.random() * categories.length)],
     merchant: "Load Test Shop",
     merchantLat: near(lat),

@@ -60,7 +60,7 @@ class PaymentIntake {
                 request.paymentId(),
                 request.cardId(),
                 paidAt.toEpochMilli(),
-                request.amountCents(),
+                request.amountPaise(),
                 request.category(),
                 request.merchant(),
                 home.get().lat(),

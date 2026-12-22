@@ -29,7 +29,7 @@ class Payments:
     card: Ints
     start: Ints
     paid_at_ms: Ints
-    amount_cents: Ints
+    amount_paise: Ints
     category: Ints
     home_lat: Floats
     home_long: Floats
@@ -55,7 +55,7 @@ def to_payments(frame: pl.DataFrame) -> Payments:
         card=card,
         start=start.astype(np.int64),
         paid_at_ms=ordered["paid_at_ms"].to_numpy(),
-        amount_cents=ordered["amount_cents"].to_numpy(),
+        amount_paise=ordered["amount_paise"].to_numpy(),
         category=ordered["category"].replace_strict(codes, return_dtype=pl.Int64).to_numpy(),
         home_lat=ordered["home_lat"].to_numpy(),
         home_long=ordered["home_long"].to_numpy(),
@@ -86,14 +86,14 @@ def build_features(p: Payments) -> Floats:
     last = np.maximum(row - 1, 0)
 
     # Running totals turn "sum of rows a to b" into one subtraction.
-    total = np.r_[0, np.cumsum(p.amount_cents)]
+    total = np.r_[0, np.cumsum(p.amount_paise)]
     first_1h = np.maximum(oldest, _first_since(p, HOUR_MS))
     first_24h = np.maximum(oldest, _first_since(p, DAY_MS))
     mean = np.where(has_past, (total[row] - total[oldest]) / np.maximum(count, 1), -1.0)
     same_count, same_sum = _same_category(p, oldest)
 
     columns = {
-        "amount_cents": p.amount_cents,
+        "amount_paise": p.amount_paise,
         "category": p.category,
         "hour_utc": p.paid_at_ms // HOUR_MS % 24,
         "weekday": (p.paid_at_ms // DAY_MS + 3) % 7,  # 1 January 1970 was a Thursday; Monday is 0
@@ -106,11 +106,11 @@ def build_features(p: Payments) -> Floats:
         ),
         "payments_1h": row - first_1h,
         "payments_24h": row - first_24h,
-        "spent_24h_cents": total[row] - total[first_24h],
-        "mean_amount_cents": mean,
-        "amount_to_mean": np.where(has_past, p.amount_cents / np.maximum(mean, 1.0), -1.0),
+        "spent_24h_paise": total[row] - total[first_24h],
+        "mean_amount_paise": mean,
+        "amount_to_mean": np.where(has_past, p.amount_paise / np.maximum(mean, 1.0), -1.0),
         "category_payments": same_count,
-        "category_mean_cents": np.where(same_count > 0, same_sum / np.maximum(same_count, 1), -1.0),
+        "category_mean_paise": np.where(same_count > 0, same_sum / np.maximum(same_count, 1), -1.0),
     }
     return np.column_stack([np.asarray(columns[name], dtype=np.float64) for name in FEATURES])
 
@@ -130,7 +130,7 @@ def _same_category(p: Payments, oldest: Ints) -> tuple[Ints, Ints]:
     for code in range(len(CATEGORIES)):
         is_code = p.category == code
         counts = np.r_[0, np.cumsum(is_code)]
-        sums = np.r_[0, np.cumsum(np.where(is_code, p.amount_cents, 0))]
+        sums = np.r_[0, np.cumsum(np.where(is_code, p.amount_paise, 0))]
         count[is_code] = (counts[row] - counts[oldest])[is_code]
         amount[is_code] = (sums[row] - sums[oldest])[is_code]
     return count, amount
