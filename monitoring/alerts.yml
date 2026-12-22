@@ -1,0 +1,25 @@
+# Each alert is something a person has to act on.
+groups:
+  - name: fraudshield
+    rules:
+      - alert: RulesDecideInsteadOfTheModel
+        expr: >
+          sum(rate(fraudshield_decisions_seconds_count{by="rules"}[1m]))
+          / sum(rate(fraudshield_decisions_seconds_count[1m])) > 0.05
+        for: 1m
+        annotations:
+          summary: More than 5% of the payments are decided without the model
+      - alert: DecisionsAreSlow
+        expr: histogram_quantile(0.99, sum by (le) (rate(fraudshield_decisions_seconds_bucket[1m]))) > 1
+        for: 1m
+        annotations:
+          summary: 1 of 100 decisions takes longer than a second
+      - alert: MessageWasPutAside
+        expr: increase(fraudshield_dead_letters_total[10m]) > 0
+        annotations:
+          summary: A payment message could not be handled. Look at the topic payments-dead-letter
+      - alert: ServiceIsDown
+        expr: up == 0
+        for: 30s
+        annotations:
+          summary: "{{ $labels.instance }} does not answer"

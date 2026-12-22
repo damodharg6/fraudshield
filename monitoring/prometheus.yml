@@ -1,0 +1,10 @@
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: fraudshield
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: [payment-api:8080, decision-service:8080]
+
+rule_files: [alerts.yml]
