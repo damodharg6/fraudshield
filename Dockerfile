@@ -6,6 +6,8 @@ COPY mvnw pom.xml ./
 COPY payment-events/pom.xml payment-events/
 COPY payment-api/pom.xml payment-api/
 COPY decision-service/pom.xml decision-service/
+# The download server sometimes refuses for a moment, so try a few times.
+RUN for wait in 5 20 60 0; do ./mvnw -B -q --version && exit 0; sleep $wait; done; exit 1
 # A build without code downloads the packages. Docker reuses this layer until a pom.xml changes.
 RUN ./mvnw -B -q package -DskipTests -Dspring-boot.repackage.skip
 COPY payment-events/src payment-events/src
