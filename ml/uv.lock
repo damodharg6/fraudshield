@@ -215,13 +215,12 @@ source = { editable = "." }
 dependencies = [
     { name = "lightgbm" },
     { name = "numpy" },
-    { name = "polars" },
-    { name = "scikit-learn" },
 ]
 
 [package.dev-dependencies]
 data = [
     { name = "faker" },
+    { name = "polars" },
 ]
 dev = [
     { name = "httpx2" },
@@ -237,6 +236,7 @@ serve = [
 train = [
     { name = "onnx" },
     { name = "onnxscript" },
+    { name = "scikit-learn" },
     { name = "torch" },
 ]
 
@@ -244,12 +244,13 @@ train = [
 requires-dist = [
     { name = "lightgbm", specifier = "==4.7.0" },
     { name = "numpy", specifier = "==2.5.5" },
-    { name = "polars", specifier = "==2.2.0" },
-    { name = "scikit-learn", specifier = "==1.10.0" },
 ]
 
 [package.metadata.requires-dev]
-data = [{ name = "faker", specifier = "==40.83.0" }]
+data = [
+    { name = "faker", specifier = "==40.83.0" },
+    { name = "polars", specifier = "==2.2.0" },
+]
 dev = [
     { name = "httpx2", specifier = "==2.18.1" },
     { name = "mypy", specifier = "==2.5.0" },
@@ -264,6 +265,7 @@ serve = [
 train = [
     { name = "onnx", specifier = "==1.24.0" },
     { name = "onnxscript", specifier = "==0.7.2" },
+    { name = "scikit-learn", specifier = "==1.10.0" },
     { name = "torch", specifier = "==2.16.0" },
 ]
 

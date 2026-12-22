@@ -17,17 +17,20 @@ else
 # Works with both the "docker compose" plugin and the separate "docker-compose" command.
 export COMPOSE := $(shell docker compose version >/dev/null 2>&1 && echo "docker compose" || echo "docker-compose")
 API_PORT = $(shell sed -n 's/^API_PORT=//p' .env)
+DECISION_PORT = $(shell sed -n 's/^DECISION_PORT=//p' .env)
 
 TRAIN_STEPS := rules baseline lightgbm transformer mix certainty seeds
 PYTHON_ML = cd ml && uv run -q python -m
 
-.PHONY: help up down logs env smoke test test-unit test-ml check-ml data train export results
+.PHONY: help up down logs env smoke e2e test test-unit test-ml check-ml data train export results
 help: ## Show the commands
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 14
 
 up: env ## Start everything and wait until it is healthy
+	@# One Java service first. The second one then reuses its downloads.
+	$(COMPOSE) build payment-api
 	$(COMPOSE) up --build --detach --wait
-	@curl --fail --silent --show-error http://127.0.0.1:$(API_PORT)/actuator/health && echo
+	@echo "Ready: http://127.0.0.1:$(or $(API_PORT),8020) takes payments, http://127.0.0.1:$(or $(DECISION_PORT),8021) shows decisions"
 
 down: ## Stop everything and keep the data
 	$(COMPOSE) down
@@ -40,6 +43,9 @@ env:
 
 smoke: ## Write to and read from PostgreSQL, Redis and Kafka
 	@scripts/smoke.sh
+
+e2e: ## Send real payments through the running system and check the decisions
+	python3 scripts/e2e.py
 
 test-unit: ## Fast tests, no Docker needed
 	python3 -m unittest discover -s tests
@@ -67,6 +73,6 @@ results: ## Write docs/results.md from the measured files
 
 test: ## All tests, with real containers
 	python3 -m unittest discover -s tests
-	./mvnw -B -ntp verify
+	./mvnw -B -ntp -T 2 verify
 
 endif
