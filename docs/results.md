@@ -54,3 +54,53 @@ goes to a person, and 2.5% is missed. A person checks
 - The mix uses 70% transformer and 30% LightGBM, chosen on the validation months.
 - The live service gives the same chance as training on 2,000 test payments. The largest difference is
   5.7e-07.
+
+## How long does one score take?
+
+**Command:** `make timing` · **Date:** 2026-12-22 · **Machine:** Darwin arm64, one processor core
+
+Each part ran 1,000 times, one payment at a time, without the network.
+
+| Part | Half take less than | 99 of 100 take less than |
+| --- | --- | --- |
+| Transformer | 0.35 ms | 0.47 ms |
+| LightGBM | 0.05 ms | 0.08 ms |
+| The reasons | 2.19 ms | 2.85 ms |
+
+The reasons take longer than the score, so only payments that are not approved get them.
+
+## How fast is it, and what happens when a part stops?
+
+**Command:** `make load` · **Date:** 2026-12-22 · **Machine:** GitHub Actions, 4 processors and 16 GB for Docker ([the run](https://github.com/damodharg6/fraudshield/actions/runs/51106255537))
+
+New payments arrive at a steady rate for 20 seconds. The sender does not wait for
+slow answers, so a slow system cannot hide. "Decided after" is from receiving the payment to its saved decision. The
+test ends at the first rate where 1 of 100 decisions takes more than a second.
+
+| Payments a second | Sent | "Accepted" after, half | 99 of 100 | Decided after, half | 99 of 100 | Decided by rules |
+| --- | --- | --- | --- | --- | --- | --- |
+| 50 | 1,001 | 2.3 ms | 12.4 ms | 6.7 ms | 16.7 ms | 0 |
+| 100 | 2,000 | 1.9 ms | 62.0 ms | 5.8 ms | 74.2 ms | 0 |
+| 200 | 4,001 | 1.7 ms | 9.4 ms | 5.6 ms | 38.6 ms | 0 |
+| 300 | 6,001 | 1.4 ms | 63.6 ms | 5.4 ms | 378.4 ms | 0 |
+| 400 | 8,001 | 1.8 ms | 65.3 ms | 10.2 ms | 233.6 ms | 0 |
+| 500 | 10,001 | 2.5 ms | 80.7 ms | 77.7 ms | 1976.8 ms | 0 |
+
+Everything, also the program that sends the payments, runs on this one machine and shares its processors.
+
+GitHub's machines are not all equally fast. This run managed 400 payments a second,
+[another run](https://github.com/damodharg6/fraudshield/actions/runs/51103362109) managed 600.
+
+### One part is killed while payments keep coming
+
+**Command:** `make load` · **Date:** 2026-12-22 · **Machine:** GitHub Actions, 4 processors and 16 GB for Docker ([the run](https://github.com/damodharg6/fraudshield/actions/runs/51106255537))
+
+50 payments a second for 40 seconds. After ten seconds one part is killed at once, with
+no time to finish its work, and started again later.
+
+| Killed | Off for | Accepted | Decided | Lost | Decided by rules | Longest wait for a decision |
+| --- | --- | --- | --- | --- | --- | --- |
+| model-service | 15 s | 2,001 of 2,001 | 2,001 | 0 | 1,060 | 0.4 s |
+| decision-service | 5 s | 2,001 of 2,001 | 2,001 | 0 | 0 | 11.6 s |
+| redis | 5 s | 2,000 of 2,000 | 2,000 | 0 | 0 | 5.6 s |
+| kafka | 10 s | 2,001 of 2,001 | 2,001 | 0 | 0 | 26.8 s |

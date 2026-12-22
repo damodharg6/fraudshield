@@ -55,6 +55,22 @@ The reasons take longer than the score, so only payments that are not approved g
 """
 
 
+def fastest(steps: list[dict]) -> int:
+    """The highest rate at which 99 of 100 decisions still took a second or less."""
+    return max(step["per_second"] for step in steps if step["decision_ms"]["p99"] <= 1000)
+
+
+def other_runs(r: dict) -> str:
+    """Machines differ, so an earlier run is shown too, and not only the best one."""
+    links = [f"[another run]({run['run']}) managed {fastest(run['steps'])}" for run in r.get("earlier_speed", [])]
+    if not links:
+        return ""
+    return f"""
+GitHub's machines are not all equally fast. This run managed {fastest(r["speed"]["steps"])} payments a second,
+{" and ".join(links)}.
+"""
+
+
 def load(r: dict) -> str:
     parts = ["## How fast is it, and what happens when a part stops?\n"]
     if "speed" in r:
@@ -74,7 +90,7 @@ test ends at the first rate where 1 of 100 decisions takes more than a second.
 {rows}
 
 Everything, also the program that sends the payments, runs on this one machine and shares its processors.
-""")
+{other_runs(r)}""")
     if "failures" in r:
         rows = "\n".join(
             f"| {part} | {f['off_for_seconds']} s | {f['accepted']:,} of {f['sent']:,} | {f['decided']:,} "
@@ -161,7 +177,8 @@ goes to a person, and {outcomes["fraud_missed"]:.1%} is missed. A person checks
 
 
 def head(r: dict) -> str:
-    return f"**Command:** `{r['command']}` · **Date:** {r['date']} · **Machine:** {r['machine']}"
+    text = f"**Command:** `{r['command']}` · **Date:** {r['date']} · **Machine:** {r['machine']}"
+    return text + (f" ([the run]({r['run']}))" if "run" in r else "")
 
 
 if __name__ == "__main__":

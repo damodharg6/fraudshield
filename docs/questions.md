@@ -97,7 +97,7 @@ Kafka used one and a half processors while doing nothing. Its health check start
 seconds. Checking the port instead brought it to 2%.
 
 After the decision service was killed for five seconds, some payments waited 45 seconds. By default Kafka waits that
-long before it gives up on a reader that disappeared. We set it to 10 seconds.
+long before it gives up on a reader that disappeared. We set it to 10 seconds, and the longest wait became 11.6 seconds.
 
 **How would you make it ten times faster?**
 More topic partitions and more copies of the decision and model services, because one card always stays in one
