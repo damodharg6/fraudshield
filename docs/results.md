@@ -55,6 +55,24 @@ goes to a person, and 2.5% is missed. A person checks
 - The live service gives the same chance as training on 2,000 test payments. The largest difference is
   5.5e-07.
 
+## How much of the past does the transformer need?
+
+**Command:** `make history` · **Date:** 2026-12-22 · **Machine:** Apple M2, 16 GB, macOS 26.7.3
+
+The transformer was trained again with shorter histories. Everything else stayed the same. Each length was trained
+once, so small gaps can be luck.
+
+| Earlier payments it sees | PR-AUC | Fraud found | False alarms per 1,000 honest payments | Thefts stopped at the 1st payment | By the 2nd |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0.857 | 69.9% | 0.42 | 66% | 87% |
+| 5 | 0.960 | 91.8% | 0.55 | 62% | 90% |
+| 10 | 0.971 | 94.0% | 0.58 | 65% | 93% |
+| 20 | 0.972 | 94.1% | 0.59 | 66% | 91% |
+| 50 | 0.970 | 94.0% | 0.63 | 67% | 94% |
+
+Ten earlier payments are as good as fifty here, so the list could be shorter. No length helps at the first stolen
+payment. The simulated thefts are short bursts. Slower fraud may need a longer history.
+
 ## How long does one score take?
 
 **Command:** `make timing` · **Date:** 2026-12-22 · **Machine:** Darwin arm64, one processor core
@@ -71,7 +89,7 @@ The reasons take longer than the score, so only payments that are not approved g
 
 ## How fast is it, and what happens when a part stops?
 
-**Command:** `make load` · **Date:** 2026-12-22 · **Machine:** GitHub Actions, 4 processors and 16 GB for Docker ([the run](https://github.com/damodharg6/fraudshield/actions/runs/51106255537))
+**Command:** `make load` · **Date:** 2026-12-22 · **Machine:** GitHub Actions, 4 processors and 15 GB for Docker ([the run](https://github.com/damodharg6/fraudshield/actions/runs/51118320805))
 
 New payments arrive at a steady rate for 20 seconds. The sender does not wait for
 slow answers, so a slow system cannot hide. "Decided after" is from receiving the payment to its saved decision. The
@@ -79,28 +97,32 @@ test ends at the first rate where 1 of 100 decisions takes more than a second.
 
 | Payments a second | Sent | "Accepted" after, half | 99 of 100 | Decided after, half | 99 of 100 | Decided by rules |
 | --- | --- | --- | --- | --- | --- | --- |
-| 50 | 1,001 | 2.3 ms | 12.4 ms | 6.7 ms | 16.7 ms | 0 |
-| 100 | 2,000 | 1.9 ms | 62.0 ms | 5.8 ms | 74.2 ms | 0 |
-| 200 | 4,001 | 1.7 ms | 9.4 ms | 5.6 ms | 38.6 ms | 0 |
-| 300 | 6,001 | 1.4 ms | 63.6 ms | 5.4 ms | 378.4 ms | 0 |
-| 400 | 8,001 | 1.8 ms | 65.3 ms | 10.2 ms | 233.6 ms | 0 |
-| 500 | 10,001 | 2.5 ms | 80.7 ms | 77.7 ms | 1976.8 ms | 0 |
+| 50 | 1,000 | 2.1 ms | 3.9 ms | 6.4 ms | 11.2 ms | 0 |
+| 100 | 2,001 | 1.3 ms | 2.1 ms | 4.5 ms | 8.9 ms | 0 |
+| 200 | 4,001 | 1.0 ms | 4.7 ms | 3.7 ms | 16.3 ms | 0 |
+| 300 | 6,001 | 0.9 ms | 2.9 ms | 3.5 ms | 12.2 ms | 0 |
+| 400 | 8,001 | 0.9 ms | 4.7 ms | 3.9 ms | 33.3 ms | 0 |
+| 500 | 10,001 | 1.0 ms | 3.8 ms | 4.9 ms | 37.6 ms | 0 |
+| 600 | 12,001 | 1.4 ms | 5.1 ms | 14.6 ms | 131.0 ms | 0 |
 
 Everything, also the program that sends the payments, runs on this one machine and shares its processors.
 
-GitHub's machines are not all equally fast. This run managed 400 payments a second,
-[another run](https://github.com/damodharg6/fraudshield/actions/runs/51103362109) managed 600.
+GitHub's machines are not all equally fast. This run managed 600 payments a second,
+[an earlier run](https://github.com/damodharg6/fraudshield/actions/runs/51106255537) managed 400 and [an earlier run](https://github.com/damodharg6/fraudshield/actions/runs/51103362109) managed 600. No rate above 600 was tried in this run.
 
 ### One part is killed while payments keep coming
 
-**Command:** `make load` · **Date:** 2026-12-22 · **Machine:** GitHub Actions, 4 processors and 16 GB for Docker ([the run](https://github.com/damodharg6/fraudshield/actions/runs/51106255537))
+**Command:** `make load` · **Date:** 2026-12-22 · **Machine:** GitHub Actions, 4 processors and 15 GB for Docker ([the run](https://github.com/damodharg6/fraudshield/actions/runs/51118320805))
 
 50 payments a second for 40 seconds. After ten seconds one part is killed at once, with
 no time to finish its work, and started again later.
 
 | Killed | Off for | Accepted | Decided | Lost | Decided by rules | Longest wait for a decision |
 | --- | --- | --- | --- | --- | --- | --- |
-| model-service | 15 s | 2,001 of 2,001 | 2,001 | 0 | 1,060 | 0.4 s |
-| decision-service | 5 s | 2,001 of 2,001 | 2,001 | 0 | 0 | 11.6 s |
-| redis | 5 s | 2,000 of 2,000 | 2,000 | 0 | 0 | 5.6 s |
-| kafka | 10 s | 2,001 of 2,001 | 2,001 | 0 | 0 | 26.8 s |
+| model-service | 15 s | 2,000 of 2,000 | 2,000 | 0 | 1,058 | 0.4 s |
+| decision-service | 5 s | 2,001 of 2,001 | 2,001 | 0 | 0 | 10.5 s |
+| redis | 5 s | 2,001 of 2,001 | 2,001 | 0 | 0 | 5.5 s |
+| kafka | 10 s | 2,001 of 2,001 | 2,001 | 0 | 0 | 25.6 s |
+
+- [An earlier run](https://github.com/damodharg6/fraudshield/actions/runs/51106255537): 8,003 accepted, 0 lost, longest wait 26.8 s.
+- [An earlier run](https://github.com/damodharg6/fraudshield/actions/runs/51103362109), before Kafka's waiting time for a missing reader was set to 10 seconds: 8,002 accepted, 0 lost, longest wait 45.2 s.

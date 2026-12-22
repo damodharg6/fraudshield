@@ -21,7 +21,7 @@ port = $(or $(shell sed -n 's/^$(1)_PORT=//p' .env),$(2))
 TRAIN_STEPS := rules baseline lightgbm transformer mix certainty seeds
 PYTHON_ML = cd ml && uv run -q python -m
 
-.PHONY: help up monitoring down reset demo logs env smoke e2e load test test-unit test-ml check-ml web test-web data train export timing results
+.PHONY: help up monitoring down reset demo logs env smoke e2e load test test-unit test-ml check-ml web test-web data train export timing history results
 help: ## Show the commands
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 14
 
@@ -94,8 +94,13 @@ timing: ## Measure how long one score takes
 	$(PYTHON_ML) fraud_model.timing
 	@$(MAKE) --no-print-directory results
 
-results: ## Write docs/results.md from the measured files
+history: ## Train the transformer with shorter card histories (about 9 minutes, after "make train")
+	$(PYTHON_ML) fraud_model.train history
+	@$(MAKE) --no-print-directory results
+
+results: ## Write docs/results.md and the numbers of the paper from the measured files
 	python3 scripts/write_results.py
+	python3 paper/numbers.py
 
 test: ## All tests, with real containers
 	python3 -m unittest discover -s tests

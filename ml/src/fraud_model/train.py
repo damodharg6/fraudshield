@@ -20,8 +20,8 @@ import numpy as np
 import polars as pl
 
 from fraud_model.features import Payments, build_features, to_payments
-from fraud_model.schema import CATEGORIES, FEATURES, MONEY_UNIT, Floats, Mask, mix_chances
-from fraud_model.scores import choose_cutoff, measure
+from fraud_model.schema import CATEGORIES, FEATURES, HISTORY, MONEY_UNIT, Floats, Mask, mix_chances
+from fraud_model.scores import by_theft, choose_cutoff, measure
 from fraud_model.split import split_by_time
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -151,11 +151,11 @@ def transformer(data: Data) -> None:
     save("transformer", data, _train_transformer(data, SEED, "transformer.pt"))
 
 
-def _train_transformer(data: Data, seed: int, file: str) -> Floats:
+def _train_transformer(data: Data, seed: int, file: str, history: int = HISTORY) -> Floats:
     from fraud_model.train_transformer import train_and_score
 
     parts = (data.train, data.validation, data.test)
-    return train_and_score(data.payments, data.features, *parts, say, WORK / file, seed)
+    return train_and_score(data.payments, data.features, *parts, say, WORK / file, seed, history)
 
 
 def mix(data: Data) -> None:
@@ -186,6 +186,28 @@ def seeds(data: Data) -> None:
         result[str(seed)] = round(float(score), 4)
     (WORK / "seeds.json").write_text(json.dumps(result) + "\n")
     say(f"other seeds, test PR-AUC: {result}")
+
+
+def history(data: Data) -> None:
+    """How much of the card's past does the transformer need? Train it again with shorter histories.
+
+    Not part of "make train", because the live model does not need it. Run it with "make history".
+    """
+    from fraud_model.report import OUTPUT, about
+
+    stolen = data.test & data.labels
+    card, paid_at_ms = data.payments.card[stolen], data.payments.paid_at_ms[stolen]
+    results = []
+    for length in (0, 5, 10, 20, HISTORY):
+        if length == HISTORY:  # the live model, already trained with the same seed
+            chance = np.load(WORK / "transformer-chance.npy")
+        else:
+            chance = _train_transformer(data, SEED, f"transformer-history-{length}.pt", length)
+        scores = report(f"transformer-history-{length}", data, chance)["test"]
+        thefts = by_theft(card, paid_at_ms, chance[stolen], scores["cutoff"])
+        results.append({"earlier_payments": length, **scores, **thefts})
+    file = OUTPUT.with_name("history.json")
+    file.write_text(json.dumps({**about("make history"), "lengths": results}, indent=1) + "\n")
 
 
 def certainty(data: Data) -> None:
@@ -221,6 +243,7 @@ STEPS: dict[str, Callable[[Data], None]] = {
     "mix": mix,
     "seeds": seeds,
     "certainty": certainty,
+    "history": history,
 }
 
 

@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from fraud_model.schema import FEATURES, HISTORY, MONEY_UNIT, STEPS, Floats, Floats32, Ints
+from fraud_model.schema import FEATURES, HISTORY, MONEY_UNIT, Floats, Floats32, Ints
 
 if TYPE_CHECKING:
     from fraud_model.features import Payments
@@ -35,8 +35,8 @@ def step_numbers(features: Floats) -> Floats32:
     return np.column_stack(numbers).astype(np.float32)
 
 
-def window_rows(payments: "Payments", rows: Ints) -> Ints:
-    """For each payment, the rows of its 51 steps, oldest first. Missing steps at the end are -1."""
-    oldest = np.maximum(payments.start[rows], rows - HISTORY)
-    steps = oldest[:, None] + np.arange(STEPS)
+def window_rows(payments: "Payments", rows: Ints, history: int = HISTORY) -> Ints:
+    """For each payment, the rows of its steps (51), oldest first. Missing steps at the end are -1."""
+    oldest = np.maximum(payments.start[rows], rows - history)
+    steps = oldest[:, None] + np.arange(history + 1)
     return np.where(steps <= rows[:, None], steps, -1)

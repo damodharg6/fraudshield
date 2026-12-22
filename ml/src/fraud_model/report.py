@@ -35,9 +35,7 @@ def main() -> int:
         cutoff = json.loads((WORK / f"{name}-scores.json").read_text())["test"]["cutoff"]
         thefts[name] = by_theft(data.payments.card[stolen], data.payments.paid_at_ms[stolen], chance, cutoff)
     result = {
-        "command": "make data train export",
-        "date": datetime.now(UTC).date().isoformat(),
-        "machine": machine(),
+        **about("make data train export"),
         "data": {
             "payments": len(data.payments),
             "cards": int(data.payments.card.max()),
@@ -58,6 +56,11 @@ def main() -> int:
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(result, indent=1) + "\n")
     return 0
+
+
+def about(command: str) -> dict[str, str]:
+    """How, when and where a number was measured."""
+    return {"command": command, "date": datetime.now(UTC).date().isoformat(), "machine": machine()}
 
 
 def read(name: str) -> object:

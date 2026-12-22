@@ -17,7 +17,7 @@ NAMES = {
 def main() -> None:
     parts = ["# Measured results\n\nThis page is written by `make results`. Nobody types these numbers.\n"]
     found = {}
-    for name, write in (("models", models), ("timing", timing), ("load", load)):
+    for name, write in (("models", models), ("history", history), ("timing", timing), ("load", load)):
         file = FOLDER / "results" / f"{name}.json"
         if file.exists():
             found[name] = json.loads(file.read_text())
@@ -35,8 +35,45 @@ def for_website(models: dict, load: dict | None) -> dict:
         "outcomes": models["outcomes"],
         "data": models["data"],
         "curves": models["curves"],
-        "load": load,
+        "load": load and {
+            "speed": load["speed"],
+            "failures": load["failures"],
+            "slowest_run": min(fastest(run["steps"]) for run in [load["speed"], *load["earlier_speed"]]),
+            "all_runs": count_all(load),
+        },
     }
+
+
+def count_all(load: dict) -> dict:
+    runs = [load["failures"], *load["earlier_failures"]]
+    tests = [test for run in runs for test in run["stopped"].values()]
+    return {
+        "runs": len(runs),
+        "accepted": sum(test["accepted"] for test in tests),
+        "lost": sum(test["accepted"] - test["decided"] for test in tests),
+    }
+
+
+def history(r: dict) -> str:
+    rows = "\n".join(
+        f"| {s['earlier_payments']} | {s['pr_auc']:.3f} | {s['recall']:.1%} | {s['false_alarms_per_1000']:.2f} "
+        f"| {s['stopped_by_payment_1']:.0%} | {s['stopped_by_payment_2']:.0%} |"
+        for s in r["lengths"]
+    )
+    return f"""## How much of the past does the transformer need?
+
+{head(r)}
+
+The transformer was trained again with shorter histories. Everything else stayed the same. Each length was trained
+once, so small gaps can be luck.
+
+| Earlier payments it sees | PR-AUC | Fraud found | False alarms per 1,000 honest payments | Thefts stopped at the 1st payment | By the 2nd |
+| --- | --- | --- | --- | --- | --- |
+{rows}
+
+Ten earlier payments are as good as fifty here, so the list could be shorter. No length helps at the first stolen
+payment. The simulated thefts are short bursts. Slower fraud may need a longer history.
+"""
 
 
 def timing(r: dict) -> str:
@@ -62,13 +99,26 @@ def fastest(steps: list[dict]) -> int:
 
 def other_runs(r: dict) -> str:
     """Machines differ, so an earlier run is shown too, and not only the best one."""
-    links = [f"[another run]({run['run']}) managed {fastest(run['steps'])}" for run in r.get("earlier_speed", [])]
+    links = [f"[an earlier run]({run['run']}) managed {fastest(run['steps'])}" for run in r.get("earlier_speed", [])]
     if not links:
         return ""
     return f"""
 GitHub's machines are not all equally fast. This run managed {fastest(r["speed"]["steps"])} payments a second,
-{" and ".join(links)}.
+{" and ".join(links)}. No rate above {r["speed"]["steps"][-1]["per_second"]} was tried in this run.
 """
+
+
+def other_failures(r: dict) -> str:
+    """The same test in earlier runs, so that one lucky run cannot hide a problem."""
+    rows = []
+    for run in r.get("earlier_failures", []):
+        tests = run["stopped"].values()
+        lost = sum(test["saved"] - test["decided"] for test in tests)
+        longest = max(test["decision_ms"]["max"] for test in tests) / 1000
+        note = f", {run['note']}" if "note" in run else ""
+        accepted = sum(test["accepted"] for test in tests)
+        rows.append(f"- [An earlier run]({run['run']}){note}: {accepted:,} accepted, {lost} lost, longest wait {longest:.1f} s.")
+    return "\n" + "\n".join(rows) + "\n" if rows else ""
 
 
 def load(r: dict) -> str:
@@ -108,7 +158,7 @@ no time to finish its work, and started again later.
 | Killed | Off for | Accepted | Decided | Lost | Decided by rules | Longest wait for a decision |
 | --- | --- | --- | --- | --- | --- | --- |
 {rows}
-""")
+{other_failures(r)}""")
     return "\n".join(parts)
 
 

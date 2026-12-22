@@ -26,6 +26,11 @@ much fraud is found, how many stopped payments really are fraud, and PR-AUC.
 The split is by time: learn from the first 18 months, choose on the next three, test on the last three. Each fact uses
 only earlier payments. In the transformer a mask hides later payments, and a test checks it.
 
+**Why does it look at 50 earlier payments?**
+It was a first guess, and it is more than needed. Trained again with shorter histories, the transformer is just as good
+with ten payments. Without any history it finds 70% of the fraud, and with ten payments 94%. See
+[results](results.md).
+
 **Is the transformer worth it?**
 It adds 0.025 PR-AUC over LightGBM alone, and the 95% range of the gain is above zero. Both together are best. Counted
 per theft, both together stop 74% at the first stolen payment and each model alone stops 67%. With 125 thefts that gap

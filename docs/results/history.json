@@ -1,0 +1,72 @@
+{
+ "command": "make history",
+ "date": "2026-12-22",
+ "machine": "Apple M2, 16 GB, macOS 26.7.3",
+ "lengths": [
+  {
+   "earlier_payments": 0,
+   "pr_auc": 0.8565,
+   "cutoff": 0.6184,
+   "precision": 0.8804,
+   "recall": 0.6992,
+   "false_alarms_per_1000": 0.4218,
+   "fraud_money_caught": 0.7397,
+   "thefts": 125,
+   "stopped_by_payment_1": 0.656,
+   "stopped_by_payment_2": 0.872,
+   "stopped_by_payment_3": 0.92
+  },
+  {
+   "earlier_payments": 5,
+   "pr_auc": 0.9596,
+   "cutoff": 0.2969,
+   "precision": 0.8806,
+   "recall": 0.9176,
+   "false_alarms_per_1000": 0.5524,
+   "fraud_money_caught": 0.9275,
+   "thefts": 125,
+   "stopped_by_payment_1": 0.616,
+   "stopped_by_payment_2": 0.904,
+   "stopped_by_payment_3": 0.984
+  },
+  {
+   "earlier_payments": 10,
+   "pr_auc": 0.9706,
+   "cutoff": 0.1875,
+   "precision": 0.8776,
+   "recall": 0.9403,
+   "false_alarms_per_1000": 0.5823,
+   "fraud_money_caught": 0.9503,
+   "thefts": 125,
+   "stopped_by_payment_1": 0.648,
+   "stopped_by_payment_2": 0.928,
+   "stopped_by_payment_3": 0.976
+  },
+  {
+   "earlier_payments": 20,
+   "pr_auc": 0.972,
+   "cutoff": 0.1937,
+   "precision": 0.8764,
+   "recall": 0.9412,
+   "false_alarms_per_1000": 0.5898,
+   "fraud_money_caught": 0.9562,
+   "thefts": 125,
+   "stopped_by_payment_1": 0.664,
+   "stopped_by_payment_2": 0.912,
+   "stopped_by_payment_3": 0.96
+  },
+  {
+   "earlier_payments": 50,
+   "pr_auc": 0.9701,
+   "cutoff": 0.2256,
+   "precision": 0.8681,
+   "recall": 0.9403,
+   "false_alarms_per_1000": 0.6345,
+   "fraud_money_caught": 0.949,
+   "thefts": 125,
+   "stopped_by_payment_1": 0.672,
+   "stopped_by_payment_2": 0.936,
+   "stopped_by_payment_3": 0.968
+  }
+ ]
+}

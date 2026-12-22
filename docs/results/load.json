@@ -2,48 +2,48 @@
   "speed": {
     "command": "make load",
     "date": "2026-12-22",
-    "machine": "GitHub Actions, 4 processors and 16 GB for Docker",
+    "machine": "GitHub Actions, 4 processors and 15 GB for Docker",
     "steps": [
       {
         "per_second": 50,
         "seconds": 20,
-        "sent": 1001,
-        "accepted": 1001,
+        "sent": 1000,
+        "accepted": 1000,
         "not_sent_in_time": 0,
         "accept_ms": {
-          "median": 2.3,
-          "p99": 12.4,
-          "max": 83.4
+          "median": 2.1,
+          "p99": 3.9,
+          "max": 8.6
         },
-        "saved": 1001,
-        "decided": 1001,
+        "saved": 1000,
+        "decided": 1000,
         "decided_by_rules": 0,
         "decision_ms": {
-          "median": 6.7,
-          "p95": 10.6,
-          "p99": 16.7,
-          "max": 90.9
+          "median": 6.4,
+          "p95": 9.1,
+          "p99": 11.2,
+          "max": 19.5
         }
       },
       {
         "per_second": 100,
         "seconds": 20,
-        "sent": 2000,
-        "accepted": 2000,
+        "sent": 2001,
+        "accepted": 2001,
         "not_sent_in_time": 0,
         "accept_ms": {
-          "median": 1.9,
-          "p99": 62.0,
-          "max": 93.4
+          "median": 1.3,
+          "p99": 2.1,
+          "max": 8.0
         },
-        "saved": 2000,
-        "decided": 2000,
+        "saved": 2001,
+        "decided": 2001,
         "decided_by_rules": 0,
         "decision_ms": {
-          "median": 5.8,
-          "p95": 27.8,
-          "p99": 74.2,
-          "max": 121.1
+          "median": 4.5,
+          "p95": 6.6,
+          "p99": 8.9,
+          "max": 16.9
         }
       },
       {
@@ -53,18 +53,18 @@
         "accepted": 4001,
         "not_sent_in_time": 0,
         "accept_ms": {
-          "median": 1.7,
-          "p99": 9.4,
-          "max": 24.2
+          "median": 1.0,
+          "p99": 4.7,
+          "max": 7.8
         },
         "saved": 4001,
         "decided": 4001,
         "decided_by_rules": 0,
         "decision_ms": {
-          "median": 5.6,
-          "p95": 23.0,
-          "p99": 38.6,
-          "max": 56.1
+          "median": 3.7,
+          "p95": 9.4,
+          "p99": 16.3,
+          "max": 29.5
         }
       },
       {
@@ -74,18 +74,18 @@
         "accepted": 6001,
         "not_sent_in_time": 0,
         "accept_ms": {
-          "median": 1.4,
-          "p99": 63.6,
-          "max": 104.1
+          "median": 0.9,
+          "p99": 2.9,
+          "max": 10.9
         },
         "saved": 6001,
         "decided": 6001,
         "decided_by_rules": 0,
         "decision_ms": {
-          "median": 5.4,
-          "p95": 155.1,
-          "p99": 378.4,
-          "max": 517.7
+          "median": 3.5,
+          "p95": 7.0,
+          "p99": 12.2,
+          "max": 27.3
         }
       },
       {
@@ -95,18 +95,18 @@
         "accepted": 8001,
         "not_sent_in_time": 0,
         "accept_ms": {
-          "median": 1.8,
-          "p99": 65.3,
-          "max": 200.8
+          "median": 0.9,
+          "p99": 4.7,
+          "max": 11.6
         },
         "saved": 8001,
         "decided": 8001,
         "decided_by_rules": 0,
         "decision_ms": {
-          "median": 10.2,
-          "p95": 85.3,
-          "p99": 233.6,
-          "max": 337.5
+          "median": 3.9,
+          "p95": 16.2,
+          "p99": 33.3,
+          "max": 93.8
         }
       },
       {
@@ -116,48 +116,69 @@
         "accepted": 10001,
         "not_sent_in_time": 0,
         "accept_ms": {
-          "median": 2.5,
-          "p99": 80.7,
-          "max": 190.2
+          "median": 1.0,
+          "p99": 3.8,
+          "max": 14.4
         },
         "saved": 10001,
         "decided": 10001,
         "decided_by_rules": 0,
         "decision_ms": {
-          "median": 77.7,
-          "p95": 1838.1,
-          "p99": 1976.8,
-          "max": 2087.2
+          "median": 4.9,
+          "p95": 18.7,
+          "p99": 37.6,
+          "max": 92.0
+        }
+      },
+      {
+        "per_second": 600,
+        "seconds": 20,
+        "sent": 12001,
+        "accepted": 12001,
+        "not_sent_in_time": 0,
+        "accept_ms": {
+          "median": 1.4,
+          "p99": 5.1,
+          "max": 32.6
+        },
+        "saved": 12001,
+        "decided": 12001,
+        "decided_by_rules": 0,
+        "decision_ms": {
+          "median": 14.6,
+          "p95": 82.2,
+          "p99": 131.0,
+          "max": 171.2
         }
       }
     ],
-    "run": "https://github.com/damodharg6/fraudshield/actions/runs/51106255537"
+    "run": "https://github.com/damodharg6/fraudshield/actions/runs/51118320805"
   },
   "failures": {
     "command": "make load",
     "date": "2026-12-22",
-    "machine": "GitHub Actions, 4 processors and 16 GB for Docker",
+    "machine": "GitHub Actions, 4 processors and 15 GB for Docker",
     "stopped": {
       "model-service": {
         "off_for_seconds": 15,
         "per_second": 50,
         "seconds": 40,
-        "sent": 2001,
-        "accepted": 2001,
+        "sent": 2000,
+        "accepted": 2000,
         "not_sent_in_time": 0,
         "accept_ms": {
-          "median": 1.6,
-          "p99": 41.2,
-          "max": 122.6
+          "median": 1.2,
+          "p99": 2.4,
+          "max": 9.8
         },
-        "saved": 2001,
-        "decided": 2001,
-        "decided_by_rules": 1060,
+        "saved": 2000,
+        "decided": 2000,
+        "decided_by_rules": 1058,
         "decision_ms": {
-          "median": 5.3,
-          "p95": 12.4,
-          "p99": 153.3,
-          "max": 426.1
+          "median": 4.1,
+          "p95": 6.5,
+          "p99": 153.0,
+          "max": 421.4
         }
       },
       "decision-service": {
@@ -168,40 +189,40 @@
         "accepted": 2001,
         "not_sent_in_time": 0,
         "accept_ms": {
-          "median": 1.6,
-          "p99": 40.4,
-          "max": 104.4
+          "median": 1.2,
+          "p99": 5.1,
+          "max": 9.2
         },
         "saved": 2001,
         "decided": 2001,
         "decided_by_rules": 0,
         "decision_ms": {
-          "median": 9.0,
-          "p95": 10230.2,
-          "p99": 11302.1,
-          "max": 11561.1
+          "median": 6.8,
+          "p95": 8955.7,
+          "p99": 10233.6,
+          "max": 10486.4
         }
       },
       "redis": {
         "off_for_seconds": 5,
         "per_second": 50,
         "seconds": 40,
-        "sent": 2000,
-        "accepted": 2000,
+        "sent": 2001,
+        "accepted": 2001,
         "not_sent_in_time": 0,
         "accept_ms": {
-          "median": 1.6,
-          "p99": 12.3,
-          "max": 51.4
+          "median": 1.2,
+          "p99": 2.4,
+          "max": 7.4
         },
-        "saved": 2000,
-        "decided": 2000,
+        "saved": 2001,
+        "decided": 2001,
         "decided_by_rules": 0,
         "decision_ms": {
-          "median": 6.5,
-          "p95": 3826.8,
-          "p99": 5240.1,
-          "max": 5599.3
+          "median": 5.7,
+          "p95": 3675.1,
+          "p99": 5115.4,
+          "max": 5476.3
         }
       },
       "kafka": {
@@ -212,24 +233,156 @@
         "accepted": 2001,
         "not_sent_in_time": 0,
         "accept_ms": {
-          "median": 1.6,
-          "p99": 47.1,
-          "max": 167.3
+          "median": 1.1,
+          "p99": 3.8,
+          "max": 8.7
         },
         "saved": 2001,
         "decided": 2001,
         "decided_by_rules": 0,
         "decision_ms": {
-          "median": 5850.3,
-          "p95": 22474.0,
-          "p99": 25249.6,
-          "max": 26805.9
+          "median": 4719.4,
+          "p95": 22190.4,
+          "p99": 24816.5,
+          "max": 25581.5
         }
       }
     },
-    "run": "https://github.com/damodharg6/fraudshield/actions/runs/51106255537"
+    "run": "https://github.com/damodharg6/fraudshield/actions/runs/51118320805"
   },
   "earlier_speed": [
+    {
+      "run": "https://github.com/damodharg6/fraudshield/actions/runs/51106255537",
+      "machine": "GitHub Actions, 4 processors and 16 GB for Docker",
+      "steps": [
+        {
+          "per_second": 50,
+          "seconds": 20,
+          "sent": 1001,
+          "accepted": 1001,
+          "not_sent_in_time": 0,
+          "accept_ms": {
+            "median": 2.3,
+            "p99": 12.4,
+            "max": 83.4
+          },
+          "saved": 1001,
+          "decided": 1001,
+          "decided_by_rules": 0,
+          "decision_ms": {
+            "median": 6.7,
+            "p95": 10.6,
+            "p99": 16.7,
+            "max": 90.9
+          }
+        },
+        {
+          "per_second": 100,
+          "seconds": 20,
+          "sent": 2000,
+          "accepted": 2000,
+          "not_sent_in_time": 0,
+          "accept_ms": {
+            "median": 1.9,
+            "p99": 62.0,
+            "max": 93.4
+          },
+          "saved": 2000,
+          "decided": 2000,
+          "decided_by_rules": 0,
+          "decision_ms": {
+            "median": 5.8,
+            "p95": 27.8,
+            "p99": 74.2,
+            "max": 121.1
+          }
+        },
+        {
+          "per_second": 200,
+          "seconds": 20,
+          "sent": 4001,
+          "accepted": 4001,
+          "not_sent_in_time": 0,
+          "accept_ms": {
+            "median": 1.7,
+            "p99": 9.4,
+            "max": 24.2
+          },
+          "saved": 4001,
+          "decided": 4001,
+          "decided_by_rules": 0,
+          "decision_ms": {
+            "median": 5.6,
+            "p95": 23.0,
+            "p99": 38.6,
+            "max": 56.1
+          }
+        },
+        {
+          "per_second": 300,
+          "seconds": 20,
+          "sent": 6001,
+          "accepted": 6001,
+          "not_sent_in_time": 0,
+          "accept_ms": {
+            "median": 1.4,
+            "p99": 63.6,
+            "max": 104.1
+          },
+          "saved": 6001,
+          "decided": 6001,
+          "decided_by_rules": 0,
+          "decision_ms": {
+            "median": 5.4,
+            "p95": 155.1,
+            "p99": 378.4,
+            "max": 517.7
+          }
+        },
+        {
+          "per_second": 400,
+          "seconds": 20,
+          "sent": 8001,
+          "accepted": 8001,
+          "not_sent_in_time": 0,
+          "accept_ms": {
+            "median": 1.8,
+            "p99": 65.3,
+            "max": 200.8
+          },
+          "saved": 8001,
+          "decided": 8001,
+          "decided_by_rules": 0,
+          "decision_ms": {
+            "median": 10.2,
+            "p95": 85.3,
+            "p99": 233.6,
+            "max": 337.5
+          }
+        },
+        {
+          "per_second": 500,
+          "seconds": 20,
+          "sent": 10001,
+          "accepted": 10001,
+          "not_sent_in_time": 0,
+          "accept_ms": {
+            "median": 2.5,
+            "p99": 80.7,
+            "max": 190.2
+          },
+          "saved": 10001,
+          "decided": 10001,
+          "decided_by_rules": 0,
+          "decision_ms": {
+            "median": 77.7,
+            "p95": 1838.1,
+            "p99": 1976.8,
+            "max": 2087.2
+          }
+        }
+      ]
+    },
     {
       "run": "https://github.com/damodharg6/fraudshield/actions/runs/51103362109",
       "machine": "GitHub Actions, 4 processors and 16 GB for Docker",
@@ -382,6 +535,197 @@
           }
         }
       ]
+    }
+  ],
+  "earlier_failures": [
+    {
+      "run": "https://github.com/damodharg6/fraudshield/actions/runs/51106255537",
+      "machine": "GitHub Actions, 4 processors and 16 GB for Docker",
+      "stopped": {
+        "model-service": {
+          "off_for_seconds": 15,
+          "per_second": 50,
+          "seconds": 40,
+          "sent": 2001,
+          "accepted": 2001,
+          "not_sent_in_time": 0,
+          "accept_ms": {
+            "median": 1.6,
+            "p99": 41.2,
+            "max": 122.6
+          },
+          "saved": 2001,
+          "decided": 2001,
+          "decided_by_rules": 1060,
+          "decision_ms": {
+            "median": 5.3,
+            "p95": 12.4,
+            "p99": 153.3,
+            "max": 426.1
+          }
+        },
+        "decision-service": {
+          "off_for_seconds": 5,
+          "per_second": 50,
+          "seconds": 40,
+          "sent": 2001,
+          "accepted": 2001,
+          "not_sent_in_time": 0,
+          "accept_ms": {
+            "median": 1.6,
+            "p99": 40.4,
+            "max": 104.4
+          },
+          "saved": 2001,
+          "decided": 2001,
+          "decided_by_rules": 0,
+          "decision_ms": {
+            "median": 9.0,
+            "p95": 10230.2,
+            "p99": 11302.1,
+            "max": 11561.1
+          }
+        },
+        "redis": {
+          "off_for_seconds": 5,
+          "per_second": 50,
+          "seconds": 40,
+          "sent": 2000,
+          "accepted": 2000,
+          "not_sent_in_time": 0,
+          "accept_ms": {
+            "median": 1.6,
+            "p99": 12.3,
+            "max": 51.4
+          },
+          "saved": 2000,
+          "decided": 2000,
+          "decided_by_rules": 0,
+          "decision_ms": {
+            "median": 6.5,
+            "p95": 3826.8,
+            "p99": 5240.1,
+            "max": 5599.3
+          }
+        },
+        "kafka": {
+          "off_for_seconds": 10,
+          "per_second": 50,
+          "seconds": 40,
+          "sent": 2001,
+          "accepted": 2001,
+          "not_sent_in_time": 0,
+          "accept_ms": {
+            "median": 1.6,
+            "p99": 47.1,
+            "max": 167.3
+          },
+          "saved": 2001,
+          "decided": 2001,
+          "decided_by_rules": 0,
+          "decision_ms": {
+            "median": 5850.3,
+            "p95": 22474.0,
+            "p99": 25249.6,
+            "max": 26805.9
+          }
+        }
+      }
+    },
+    {
+      "run": "https://github.com/damodharg6/fraudshield/actions/runs/51103362109",
+      "machine": "GitHub Actions, 4 processors and 16 GB for Docker",
+      "note": "before Kafka's waiting time for a missing reader was set to 10 seconds",
+      "stopped": {
+        "model-service": {
+          "off_for_seconds": 15,
+          "per_second": 50,
+          "seconds": 40,
+          "sent": 2001,
+          "accepted": 2001,
+          "not_sent_in_time": 0,
+          "accept_ms": {
+            "median": 1.5,
+            "p99": 3.0,
+            "max": 13.2
+          },
+          "saved": 2001,
+          "decided": 2001,
+          "decided_by_rules": 1047,
+          "decision_ms": {
+            "median": 4.6,
+            "p95": 7.3,
+            "p99": 149.4,
+            "max": 304.0
+          }
+        },
+        "decision-service": {
+          "off_for_seconds": 5,
+          "per_second": 50,
+          "seconds": 40,
+          "sent": 2001,
+          "accepted": 2001,
+          "not_sent_in_time": 0,
+          "accept_ms": {
+            "median": 1.5,
+            "p99": 41.7,
+            "max": 181.3
+          },
+          "saved": 2001,
+          "decided": 2001,
+          "decided_by_rules": 0,
+          "decision_ms": {
+            "median": 27995.5,
+            "p95": 43719.4,
+            "p99": 44974.8,
+            "max": 45249.7
+          }
+        },
+        "redis": {
+          "off_for_seconds": 5,
+          "per_second": 50,
+          "seconds": 40,
+          "sent": 2000,
+          "accepted": 2000,
+          "not_sent_in_time": 0,
+          "accept_ms": {
+            "median": 1.6,
+            "p99": 5.3,
+            "max": 82.5
+          },
+          "saved": 2000,
+          "decided": 2000,
+          "decided_by_rules": 0,
+          "decision_ms": {
+            "median": 6.7,
+            "p95": 3739.2,
+            "p99": 5228.1,
+            "max": 5599.2
+          }
+        },
+        "kafka": {
+          "off_for_seconds": 10,
+          "per_second": 50,
+          "seconds": 40,
+          "sent": 2000,
+          "accepted": 2000,
+          "not_sent_in_time": 0,
+          "accept_ms": {
+            "median": 1.6,
+            "p99": 5.6,
+            "max": 16.8
+          },
+          "saved": 2000,
+          "decided": 2000,
+          "decided_by_rules": 0,
+          "decision_ms": {
+            "median": 5009.1,
+            "p95": 22255.0,
+            "p99": 24831.9,
+            "max": 26344.1
+          }
+        }
+      }
     }
   ]
 }
