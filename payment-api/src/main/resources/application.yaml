@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: payment-api
+  datasource:
+    hikari:
+      maximum-pool-size: 5
+      connection-timeout: 2000
+  data:
+    redis:
+      timeout: 2s
+      connect-timeout: 2s
+
+server:
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      # Show which part is up or down, but not its address or version.
+      show-components: always
+      show-details: never
