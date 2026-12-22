@@ -8,6 +8,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.listener.ConsumerRecordRecoverer;
 import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
 import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.stereotype.Component;
@@ -65,13 +66,17 @@ class PaymentListener {
          * restarting, we wait and try again for a minute first.
          */
         @Bean
-        DefaultErrorHandler errorHandler(KafkaTemplate<String, String> kafka) {
+        DefaultErrorHandler errorHandler(KafkaTemplate<String, String> kafka, DecisionMetrics metrics) {
             var backOff = new ExponentialBackOff(200, 2);
             backOff.setMaxInterval(10_000);
             backOff.setMaxElapsedTime(60_000);
             var recoverer = new DeadLetterPublishingRecoverer(
                     kafka, (_, _) -> new TopicPartition(Topics.PAYMENTS_DEAD_LETTER, 0));
-            var handler = new DefaultErrorHandler(recoverer, backOff);
+            ConsumerRecordRecoverer countAndPutAside = (message, problem) -> {
+                recoverer.accept(message, problem);
+                metrics.putAside();
+            };
+            var handler = new DefaultErrorHandler(countAndPutAside, backOff);
             handler.addNotRetryableExceptions(BrokenMessageException.class);
             return handler;
         }

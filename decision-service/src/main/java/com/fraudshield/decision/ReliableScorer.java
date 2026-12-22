@@ -4,6 +4,9 @@ import com.fraudshield.events.PaymentReceived;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
+import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
+import io.github.resilience4j.micrometer.tagged.TaggedCircuitBreakerMetrics;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;
 import java.util.List;
 import org.slf4j.Logger;
@@ -28,19 +31,20 @@ class ReliableScorer implements Scorer {
     private final Scorer rules;
     private final CircuitBreaker breaker;
 
-    ReliableScorer(@Qualifier("modelClient") Scorer model, @Qualifier("fallbackRules") Scorer rules) {
+    ReliableScorer(
+            @Qualifier("modelClient") Scorer model, @Qualifier("fallbackRules") Scorer rules, MeterRegistry metrics) {
         this.model = model;
         this.rules = rules;
-        this.breaker = CircuitBreaker.of(
-                "model",
-                CircuitBreakerConfig.custom()
-                        .slidingWindowSize(20)
-                        .minimumNumberOfCalls(10)
-                        .failureRateThreshold(50)
-                        .waitDurationInOpenState(Duration.ofSeconds(5))
-                        .permittedNumberOfCallsInHalfOpenState(5)
-                        .automaticTransitionFromOpenToHalfOpenEnabled(true)
-                        .build());
+        var registry = CircuitBreakerRegistry.of(CircuitBreakerConfig.custom()
+                .slidingWindowSize(20)
+                .minimumNumberOfCalls(10)
+                .failureRateThreshold(50)
+                .waitDurationInOpenState(Duration.ofSeconds(5))
+                .permittedNumberOfCallsInHalfOpenState(5)
+                .automaticTransitionFromOpenToHalfOpenEnabled(true)
+                .build());
+        this.breaker = registry.circuitBreaker("model");
+        TaggedCircuitBreakerMetrics.ofCircuitBreakerRegistry(registry).bindTo(metrics);
         breaker.getEventPublisher()
                 .onStateTransition(event -> LOG.warn("Model circuit breaker: {}", event.getStateTransition()));
     }

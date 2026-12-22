@@ -20,7 +20,7 @@ spring:
       enable-auto-commit: false
     listener:
       ack-mode: batch
-      concurrency: 3
+      concurrency: 6 # one for each part of the topic, so all parts are read at the same time
     producer:
       acks: all
   mvc:
@@ -38,7 +38,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health
+        include: health, prometheus
   endpoint:
     health:
       show-components: always

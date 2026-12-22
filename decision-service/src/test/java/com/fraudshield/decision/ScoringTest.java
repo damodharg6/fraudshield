@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.fraudshield.decision.Score.Outcome;
 import com.fraudshield.events.PaymentReceived;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Duration;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
@@ -54,7 +55,7 @@ class ScoringTest {
     @Test
     void whenTheModelKeepsFailingWeStopAskingAndTheRulesDecide() {
         fake.status = 500;
-        var reliable = new ReliableScorer(model, new FallbackRules());
+        var reliable = new ReliableScorer(model, new FallbackRules(), new SimpleMeterRegistry());
         for (int i = 0; i < 100; i++) {
             Score score = reliable.score(payment(50_00, DAY_AT_NOON), features(50_00, DAY_AT_NOON), List.of());
             assertThat(score.version()).isEqualTo(FallbackRules.VERSION);
