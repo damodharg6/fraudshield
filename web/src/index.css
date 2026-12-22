@@ -1,0 +1,97 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+
+/*
+ * Old card machines printed a payment on three sheets with blue carbon ink: white, yellow and pink.
+ * Here the sheet is the decision: white is approved, yellow goes to a person, pink is stopped.
+ */
+@theme {
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --color-ink: #1b2560;
+  --color-faded: #4d5789;
+  --color-carbon: #2f43c9;
+  --color-counter: #dde2f0;
+  --color-line: #b4bddb;
+  --color-white-sheet: #ffffff;
+  --color-yellow-sheet: #ffe88a;
+  --color-pink-sheet: #ffc4d0;
+  --color-stop: #a30f3a;
+}
+
+@layer base {
+  body {
+    background: var(--color-counter);
+    color: var(--color-ink);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+  h1,
+  h2,
+  h3 {
+    font-stretch: 116%;
+    font-weight: 720;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-carbon);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .number {
+    font-variant-numeric: tabular-nums;
+  }
+  .button {
+    border-radius: 3px;
+    background: var(--color-carbon);
+    padding: 0.6rem 1.2rem;
+    color: white;
+    font-weight: 620;
+    cursor: pointer;
+  }
+  .button:hover {
+    background: var(--color-ink);
+  }
+  .button:disabled {
+    background: var(--color-line);
+    color: var(--color-ink);
+    cursor: default;
+  }
+  .button-quiet {
+    background: transparent;
+    box-shadow: inset 0 0 0 2px var(--color-carbon);
+    color: var(--color-carbon);
+  }
+  .button-quiet:hover {
+    background: var(--color-white-sheet);
+  }
+  .link {
+    color: var(--color-carbon);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .field {
+    width: 100%;
+    border: 1.5px solid var(--color-faded);
+    border-radius: 3px;
+    background: var(--color-white-sheet);
+    padding: 0.5rem 0.65rem;
+  }
+  /* A sheet torn from the machine: small bites along the top edge. */
+  .sheet {
+    padding-top: 0.6rem;
+    mask: radial-gradient(circle at 8px 0, transparent 4px, black 4.6px) 0 0 / 16px 100%;
+  }
+  .sheet-APPROVE {
+    background: var(--color-white-sheet);
+  }
+  .sheet-REVIEW {
+    background: var(--color-yellow-sheet);
+  }
+  .sheet-BLOCK {
+    background: var(--color-pink-sheet);
+  }
+}

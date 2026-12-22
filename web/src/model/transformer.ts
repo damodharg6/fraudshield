@@ -8,7 +8,7 @@ const HEADS = 4;
 const LAYERS = 2;
 const SIZE = WIDTH / HEADS;
 
-type Row = Float64Array;
+type Row = Float64Array<ArrayBuffer>;
 
 export class Transformer {
   private readonly weights = new Map<string, { shape: number[]; values: Float32Array }>();
