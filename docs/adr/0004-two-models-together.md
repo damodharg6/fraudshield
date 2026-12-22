@@ -26,7 +26,7 @@ payment. Each model alone stops 67%. By the third payment all of them have notic
 later payments, and a test checks this.
 
 **In production** the transformer runs as an ONNX file, so the service does not need PyTorch. The transformer takes
-about 1 ms and LightGBM about 0.1 ms per payment. Explaining a score takes about 7 ms, so only payments that are not
-approved get reasons.
+0.35 ms and LightGBM 0.05 ms per payment (`make timing`). Explaining a score takes about 2.2 ms, five times longer
+than the score itself, so only payments that are not approved get reasons.
 
 **What we give up.** The reasons come from LightGBM only. They explain 30% of the final chance, not all of it.
