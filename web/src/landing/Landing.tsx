@@ -364,7 +364,7 @@ const COMMANDS = [
 ];
 
 function RunIt() {
-  const [message, setMessage] = useState("Copy the commands");
+  const [message, setMessage] = useState<string | null>(null);
 
   async function copy() {
     try {
@@ -400,8 +400,11 @@ function RunIt() {
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
           <button type="button" className="button" onClick={() => void copy()}>
-            <span role="status">{message}</span>
+            {message ?? "Copy the commands"}
           </button>
+          <span role="status" className="sr-only">
+            {message}
+          </span>
           <a className="button button-quiet" href="desk.html">
             Open the review desk here instead
           </a>
