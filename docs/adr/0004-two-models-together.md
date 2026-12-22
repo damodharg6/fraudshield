@@ -19,6 +19,9 @@ purchases in shops the owner never uses). We wanted to know if a neural network 
 The gaps stay when we draw the customers again and when we train from other random starting points. See
 [results](../results.md).
 
+**Where the gain is.** Counted per theft and not per payment, both together stop 74% of the thefts at the first stolen
+payment. Each model alone stops 67%. By the third payment all of them have noticed nearly every theft.
+
 **A fair comparison.** Both models see exactly the same 50 payments. A mask stops the transformer from looking at
 later payments, and a test checks this.
 

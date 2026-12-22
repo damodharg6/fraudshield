@@ -26,6 +26,19 @@ The rules give only yes or no, so their PR-AUC says little.
 the two together beat the transformer by 0.004 to
 0.009. Trained from two other random starting points, the transformer scores 0.967, 0.969.
 
+**When is a theft noticed?** The table above counts every stolen payment. In real life the card is closed after the
+first block, so this is the more important question. The test months have 125 thefts:
+
+| Model | Stopped at the 1st stolen payment | By the 2nd | By the 3rd |
+| --- | --- | --- | --- |
+| LightGBM | 67% | 90% | 99% |
+| Transformer | 67% | 94% | 97% |
+| **Both together** | 74% | 94% | 98% |
+
+At the first stolen payment there is no pattern yet, so the transformer alone is no better than LightGBM. Using both
+helps there most. By the third payment every model has noticed nearly all thefts. With 125
+thefts, a gap of a few points can be luck.
+
 **What happens to the fraud, live:** 95.0% is blocked, 2.4%
 goes to a person, and 2.5% is missed. A person checks
 0.95 of every 1,000 payments. 0.64 of every

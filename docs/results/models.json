@@ -146,6 +146,26 @@
   "honest_blocked_per_1000": 0.638,
   "largest_live_difference": 5.67178362609333e-07
  },
+ "thefts": {
+  "lightgbm": {
+   "thefts": 125,
+   "stopped_by_payment_1": 0.672,
+   "stopped_by_payment_2": 0.904,
+   "stopped_by_payment_3": 0.992
+  },
+  "transformer": {
+   "thefts": 125,
+   "stopped_by_payment_1": 0.672,
+   "stopped_by_payment_2": 0.936,
+   "stopped_by_payment_3": 0.968
+  },
+  "mix": {
+   "thefts": 125,
+   "stopped_by_payment_1": 0.736,
+   "stopped_by_payment_2": 0.944,
+   "stopped_by_payment_3": 0.984
+  }
+ },
  "curves": {
   "recall": [
    0.0,

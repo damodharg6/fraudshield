@@ -30,6 +30,10 @@ def models(r: dict) -> str:
         for name, label in NAMES.items()
         for s in [scores[name]["test"]]
     )
+    theft_rows = "\n".join(
+        f"| {label} | " + " | ".join(f"{r['thefts'][name][f'stopped_by_payment_{n}']:.0%}" for n in (1, 2, 3)) + " |"
+        for name, label in (("lightgbm", "LightGBM"), ("transformer", "Transformer"), ("mix", "**Both together**"))
+    )
     ranges = r["ranges_95"]
     seeds = ", ".join(f"{score:.3f}" for score in r["other_seeds_test_pr_auc"].values())
     share = r["transformer_share_in_mix"]
@@ -52,6 +56,17 @@ The rules give only yes or no, so their PR-AUC says little.
 {ranges["transformer minus lightgbm"][0]:.3f} to {ranges["transformer minus lightgbm"][1]:.3f} PR-AUC (95% range), and
 the two together beat the transformer by {ranges["mix minus transformer"][0]:.3f} to
 {ranges["mix minus transformer"][1]:.3f}. Trained from two other random starting points, the transformer scores {seeds}.
+
+**When is a theft noticed?** The table above counts every stolen payment. In real life the card is closed after the
+first block, so this is the more important question. The test months have {r["thefts"]["mix"]["thefts"]} thefts:
+
+| Model | Stopped at the 1st stolen payment | By the 2nd | By the 3rd |
+| --- | --- | --- | --- |
+{theft_rows}
+
+At the first stolen payment there is no pattern yet, so the transformer alone is no better than LightGBM. Using both
+helps there most. By the third payment every model has noticed nearly all thefts. With {r["thefts"]["mix"]["thefts"]}
+thefts, a gap of a few points can be luck.
 
 **What happens to the fraud, live:** {outcomes["fraud_blocked"]:.1%} is blocked, {outcomes["fraud_sent_to_a_person"]:.1%}
 goes to a person, and {outcomes["fraud_missed"]:.1%} is missed. A person checks

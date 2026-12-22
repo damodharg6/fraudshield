@@ -49,3 +49,23 @@ def measure(labels: Labels, chance: Floats, amount_cents: Ints, cutoff: float) -
         false_alarms_per_1000=1000 * false_alarms / int((~labels).sum()),
         fraud_money_caught=float(amount_cents[stopped & labels].sum() / amount_cents[labels].sum()),
     )
+
+
+def by_theft(card: Ints, paid_at_ms: Ints, chance: Floats, block_from: float) -> dict[str, float]:
+    """When is a theft noticed? Give it the fraud payments only, sorted by card and time.
+
+    A theft is a group of frauds on one card with less than seven days between them. In real life the card is
+    closed after the first block, so the first payments count most.
+    """
+    week = 7 * 24 * 3_600_000
+    is_new = np.r_[True, (card[1:] != card[:-1]) | (np.diff(paid_at_ms) > week)]
+    begins = np.flatnonzero(is_new)
+    noticed_at = []  # 1 means at the first stolen payment
+    for begin, end in zip(begins, np.r_[begins[1:], len(card)], strict=True):
+        blocked = np.flatnonzero(chance[begin:end] >= block_from)
+        noticed_at.append(int(blocked[0]) + 1 if len(blocked) else len(card) + 1)
+    noticed = np.array(noticed_at)
+    return {
+        "thefts": len(begins),
+        **{f"stopped_by_payment_{n}": round(float((noticed <= n).mean()), 4) for n in (1, 2, 3)},
+    }

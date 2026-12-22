@@ -16,9 +16,8 @@ import numpy as np
 from fraud_model.live import LiveModel, Step
 from fraud_model.schema import CATEGORIES, FEATURES, HISTORY, Floats, Ints
 from fraud_model.scores import choose_review_cutoff
-from fraud_model.train import ROOT, SEED, WORK, Data
+from fraud_model.train import MODEL, ROOT, SEED, WORK, Data
 
-MODEL = ROOT / "ml" / "model"
 LIVE_EXAMPLES = ROOT / "ml" / "tests" / "live_examples.json"
 JAVA_EXAMPLES = ROOT / "decision-service" / "src" / "test" / "resources" / "feature-examples.csv"
 REVIEWS_PER_1000 = 1.0  # how many payments people have time to check
@@ -54,7 +53,8 @@ def main() -> int:
 
 def write_settings(data: Data, chance: Floats) -> None:
     block_from = json.loads((WORK / "mix-scores.json").read_text())["validation"]["cutoff"]
-    content = b"".join((MODEL / name).read_bytes() for name in ("trees.txt", "transformer.onnx"))
+    # The version names the trained files. The ONNX file is no use for this: each export differs a little.
+    content = b"".join((WORK / name).read_bytes() for name in ("lightgbm.txt", "transformer.pt"))
     settings = {
         "version": f"mix-{hashlib.sha256(content).hexdigest()[:8]}",
         "transformer_share": json.loads((WORK / "mix-share.json").read_text()),

@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from fraud_model.schema import mix_chances
-from fraud_model.scores import choose_cutoff, choose_review_cutoff, measure
+from fraud_model.scores import by_theft, choose_cutoff, choose_review_cutoff, measure
 from fraud_model.split import TEST_FROM, VALIDATION_FROM, split_by_time
 
 LABELS = np.array([False, False, False, False, True, True])
@@ -47,3 +47,15 @@ def test_a_mix_stays_between_its_two_models_and_never_breaks_at_0_or_1() -> None
     mixed = mix_chances(trees, transformer, share=0.5)
     assert mixed[:2].tolist() == pytest.approx([0.5, 0.5])
     assert mixed[2] > 0.999
+
+
+def test_a_theft_is_a_group_of_frauds_and_counts_once() -> None:
+    day = 24 * 3_600_000
+    card = np.array([1, 1, 1, 1, 2, 2])
+    paid_at = np.array([0, 1, 2, 30, 0, 1]) * day  # card 1 is stolen twice, card 2 once
+    chance = np.array([0.1, 0.9, 0.9, 0.9, 0.1, 0.1])
+    result = by_theft(card, paid_at, chance, block_from=0.5)
+    assert result["thefts"] == 3
+    assert result["stopped_by_payment_1"] == pytest.approx(1 / 3, abs=1e-4)
+    assert result["stopped_by_payment_2"] == pytest.approx(2 / 3, abs=1e-4)
+    assert result["stopped_by_payment_3"] == pytest.approx(2 / 3, abs=1e-4)

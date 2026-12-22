@@ -11,6 +11,7 @@ from datetime import UTC, datetime
 import numpy as np
 from sklearn.metrics import precision_recall_curve
 
+from fraud_model.scores import by_theft
 from fraud_model.train import ROOT, WORK, Data
 
 OUTPUT = ROOT / "docs" / "results" / "models.json"
@@ -27,6 +28,12 @@ def main() -> int:
         chance = np.load(WORK / f"{name}-chance.npy")[data.test]
         precision, reached, _ = precision_recall_curve(data.labels[data.test], chance)
         curves[name] = [round(float(p), 4) for p in np.interp(recall, reached[::-1], precision[::-1])]
+    stolen = data.test & data.labels
+    thefts = {}
+    for name in ("lightgbm", "transformer", "mix"):
+        chance = np.load(WORK / f"{name}-chance.npy")[stolen]
+        cutoff = json.loads((WORK / f"{name}-scores.json").read_text())["test"]["cutoff"]
+        thefts[name] = by_theft(data.payments.card[stolen], data.payments.paid_at_ms[stolen], chance, cutoff)
     result = {
         "command": "make data train export",
         "date": datetime.now(UTC).date().isoformat(),
@@ -45,6 +52,7 @@ def main() -> int:
         "other_seeds_test_pr_auc": read("seeds"),
         "ranges_95": read("certainty"),
         "outcomes": read("outcomes"),
+        "thefts": thefts,
         "curves": {"recall": [round(float(r), 4) for r in recall], **curves},
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)

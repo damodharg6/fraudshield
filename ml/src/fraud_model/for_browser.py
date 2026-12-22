@@ -1,0 +1,37 @@
+"""The model's files for the public page, where the same model runs inside the visitor's browser.
+
+python -m fraud_model.for_browser
+
+It writes the trees, the transformer's weights and the cut-offs to web/public/model/.
+"""
+
+import json
+import shutil
+import struct
+
+import torch
+
+from fraud_model.train import MODEL, ROOT, WORK
+
+FOLDER = ROOT / "web" / "public" / "model"
+
+
+def write_weights() -> None:
+    """A simple file: the length of a list of names and shapes, that list as JSON, then all numbers."""
+    weights = torch.load(WORK / "transformer.pt", weights_only=True)
+    head = json.dumps([[name, list(value.shape)] for name, value in weights.items()]).encode()
+    head += b" " * (-len(head) % 4)  # the numbers must start at a multiple of 4
+    numbers = b"".join(value.numpy().astype("<f4").tobytes() for value in weights.values())
+    (FOLDER / "transformer.bin").write_bytes(struct.pack("<I", len(head)) + head + numbers)
+
+
+def main() -> int:
+    FOLDER.mkdir(parents=True, exist_ok=True)
+    for name in ("trees.txt", "model.json"):
+        shutil.copyfile(MODEL / name, FOLDER / name)
+    write_weights()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

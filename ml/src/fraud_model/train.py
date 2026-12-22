@@ -27,6 +27,7 @@ from fraud_model.split import split_by_time
 ROOT = Path(__file__).resolve().parents[3]
 DATA = ROOT / "data" / "payments.parquet"
 WORK = ROOT / "data" / "models"
+MODEL = ROOT / "ml" / "model"  # what the live service reads
 SEED = 42
 PRECISION = 0.90  # of 10 payments we stop, at least 9 should be fraud
 
