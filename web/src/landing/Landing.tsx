@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { DESIGN_NOTES, PROFILE, REPOSITORY, RESULTS } from "../links";
+import { DESIGN_NOTES, PAPER, PROFILE, REPOSITORY, RESULTS } from "../links";
 import { Curves } from "./Curves";
 import { LoadResults } from "./LoadResults";
 import results from "./results.json";
 import { Slips } from "./Slips";
+import { Workflow } from "./Workflow";
 
-const { scores, thefts, outcomes, data } = results;
+const { scores, thefts, outcomes, data, load } = results;
 const percent = (value: number, digits = 0) => `${(value * 100).toFixed(digits)}%`;
 
 export function Landing() {
@@ -16,6 +17,9 @@ export function Landing() {
         <nav aria-label="Main" className="flex gap-6">
           <a className="link" href={RESULTS}>
             Results
+          </a>
+          <a className="link" href={PAPER}>
+            Paper
           </a>
           <a className="link" href={REPOSITORY}>
             Code on GitHub
@@ -29,6 +33,7 @@ export function Landing() {
         <Path />
         <Models />
         <LoadResults />
+        <Different />
         <Limits />
         <RunIt />
       </main>
@@ -280,6 +285,54 @@ function Models() {
   );
 }
 
+function Different() {
+  const { runs, accepted, lost } = load.all_runs;
+  return (
+    <section>
+      <h2 className="text-4xl">What is different here</h2>
+      <dl className="mt-6 grid max-w-5xl gap-x-16 gap-y-8 text-lg md:grid-cols-2">
+        <div>
+          <dt className="text-xl font-bold">Its bad days were measured</dt>
+          <dd className="mt-1">
+            Many fraud projects stop at the score of the model. Here four parts were killed while payments kept coming,
+            in {runs} separate runs. Of {accepted.toLocaleString("en-US")} accepted payments, {lost || "none"} were lost.
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xl font-bold">Without the model, nobody is blocked</dt>
+          <dd className="mt-1">
+            The backup rules may only ask a person. If they could block, they would refuse{" "}
+            {scores.rules.false_alarms_per_1000.toFixed(0)} of every 1,000 honest payments. The model refuses fewer than
+            one.
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xl font-bold">The same answer everywhere</dt>
+          <dd className="mt-1">
+            The 14 facts are worked out in Python, in Java and on this website, and tests compare all three. The chance
+            from the live model differs from training by less than 0.000001.
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xl font-bold">The simulator was repaired first</dt>
+          <dd className="mt-1">
+            In the public simulator, honest payments from October to December came from only three kinds of shop. A model
+            would learn the calendar and not fraud. This and two other faults were found and fixed.
+          </dd>
+        </div>
+      </dl>
+      <p className="mt-8 max-w-3xl text-lg">
+        Each building block is well known. Our paper compares FraudShield with five published ones, and none of the five
+        reports what happens when a part is killed.
+      </p>
+      <a className="button mt-5 inline-block" href={PAPER}>
+        Read the paper (PDF)
+      </a>
+      <p className="mt-3">Written in the IEEE format. It has not been reviewed or published by a journal.</p>
+    </section>
+  );
+}
+
 function Limits() {
   return (
     <section>
@@ -303,41 +356,56 @@ function Limits() {
   );
 }
 
-const COMMANDS = `git clone ${REPOSITORY}.git
-cd fraudshield
-make up
-make demo`;
+const COMMANDS = [
+  { type: `git clone ${REPOSITORY}.git`, does: "Gets the code." },
+  { type: "cd fraudshield", does: "Goes into its folder." },
+  { type: "make up", does: "Builds and starts every part of the drawing. The first time takes a few minutes." },
+  { type: "make demo", does: "Sends the payments of 24 simulated cards, so the desk has work." },
+];
 
 function RunIt() {
-  const [message, setMessage] = useState("Copy");
+  const [message, setMessage] = useState("Copy the commands");
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(COMMANDS);
+      await navigator.clipboard.writeText(COMMANDS.map((command) => command.type).join("\n"));
       setMessage("Copied");
     } catch {
-      setMessage("Select and copy it by hand");
+      setMessage("Select and copy them by hand");
     }
   }
 
   return (
-    <section className="grid items-start gap-10 lg:grid-cols-2 lg:gap-16">
-      <div>
-        <h2 className="text-4xl">Run the whole system</h2>
-        <p className="mt-4 text-lg">
-          The desk on this site has only the model. On your own computer you get all of it: both Java services, Kafka,
-          Redis, PostgreSQL, the model service and the same desk, fed by live payments. You need Docker, Python 3 and
-          make.
-        </p>
-        <a className="button mt-6 inline-block" href="desk.html">
-          Open the review desk
-        </a>
+    <section>
+      <h2 className="text-4xl">Run the whole system</h2>
+      <p className="mt-3 max-w-2xl text-lg">
+        The desk on this site has only the model. On your own computer you get everything in this drawing. The numbers
+        are the six steps from “The path of one payment”.
+      </p>
+      <div className="mt-10">
+        <Workflow />
       </div>
-      <div className="sheet sheet-APPROVE min-w-0 px-6 pb-6">
-        <pre className="overflow-x-auto pt-4 font-sans text-lg leading-loose">{COMMANDS}</pre>
-        <button type="button" className="button button-quiet mt-3" onClick={() => void copy()}>
-          <span role="status">{message}</span>
-        </button>
+      <div className="sheet sheet-APPROVE mt-12 px-5 pb-6 sm:px-8">
+        <dl>
+          {COMMANDS.map(({ type, does }) => (
+            <div key={type} className="grid gap-x-8 border-b border-line py-4 lg:grid-cols-[1.2fr_1fr]">
+              <dt className="min-w-0 text-lg font-semibold [overflow-wrap:anywhere]">{type}</dt>
+              <dd>{does}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-4">
+          Then open the review desk at <strong className="break-words">http://127.0.0.1:8022</strong>. You need Docker,
+          Python 3 and make.
+        </p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <button type="button" className="button" onClick={() => void copy()}>
+            <span role="status">{message}</span>
+          </button>
+          <a className="button button-quiet" href="desk.html">
+            Open the review desk here instead
+          </a>
+        </div>
       </div>
     </section>
   );

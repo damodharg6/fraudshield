@@ -13,6 +13,7 @@ interface Test {
 interface Load {
   speed: { machine: string; steps: Test[] };
   failures: { stopped: Record<string, Test & { off_for_seconds: number }> };
+  slowest_run: number;
 }
 
 const NAMES: Record<string, string> = {
@@ -44,6 +45,7 @@ export function LoadResults() {
             With everything running, it handled {best.per_second} payments a second on one machine. Half of the
             decisions took less than {Math.ceil(best.decision_ms.median)} milliseconds, and 99 of 100 less than{" "}
             {Math.ceil(best.decision_ms.p99)}.
+            {load.slowest_run < best.per_second && ` On a slower day of the same service it managed ${load.slowest_run}.`}
           </p>
         )}
       </div>

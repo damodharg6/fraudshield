@@ -7,7 +7,7 @@ import type { Outcome } from "../desk/system";
 export function Slips() {
   const [front, setFront] = useState(0);
   return (
-    <div className="grid pr-6 pb-24 [--aside:0.75rem] [grid-template-areas:'stack'] sm:pr-16 sm:[--aside:2rem]">
+    <div className="grid min-w-0 pr-6 pb-24 [--aside:0.75rem] [grid-template-areas:'stack'] sm:pr-16 sm:[--aside:2rem]">
       {slips.map((slip, index) => {
         const depth = (index - front + slips.length) % slips.length;
         return (
@@ -23,7 +23,7 @@ export function Slips() {
             <span className="block drop-shadow-[0_2px_0_rgb(27_37_96/0.35)]">
               <span className={`sheet sheet-${slip.outcome} flex h-[21rem] flex-col px-6 pb-3 sm:px-8`}>
                 <span className={depth === 0 ? "" : "invisible"}>
-                <span className="number mt-3 block text-5xl font-bold [font-stretch:116%]">{money(slip.amountPaise)}</span>
+                <span className="number mt-3 block text-[2.6rem] leading-tight font-bold sm:text-5xl [font-stretch:116%]">{money(slip.amountPaise)}</span>
                 <span className="mt-1 block">
                   {categoryName(slip.category)}, {when(slip.paidAt)}
                 </span>
