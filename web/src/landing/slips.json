@@ -1,0 +1,29 @@
+[
+  {
+    "paymentId": "b4412c2e1b2634198682f60f8c73b45f",
+    "paidAt": "2025-12-13T02:32:21.000Z",
+    "amountCents": 30513,
+    "category": "grocery_pos",
+    "outcome": "BLOCK",
+    "chance": 0.9993,
+    "why": "Three times this card's usual payment, in the middle of the night. Its groceries normally cost about $91."
+  },
+  {
+    "paymentId": "07d4bbc73f295be25b2c1a598d5e07f6",
+    "paidAt": "2025-11-26T18:24:23.000Z",
+    "amountCents": 109032,
+    "category": "shopping_net",
+    "outcome": "REVIEW",
+    "chance": 0.121,
+    "why": "Nine times the usual payment of another card, but early in the evening. The model is not sure, so a person looks."
+  },
+  {
+    "paymentId": "54121dce1813ded0f172c5de5dde8fab",
+    "paidAt": "2025-12-09T11:34:53.000Z",
+    "amountCents": 31950,
+    "category": "food_dining",
+    "outcome": "APPROVE",
+    "chance": 0.0002,
+    "why": "The same card as the stopped payment, and about the same amount. But this one is a restaurant bill in the daytime."
+  }
+]

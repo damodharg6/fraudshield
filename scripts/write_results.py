@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 FOLDER = Path(__file__).resolve().parents[1] / "docs"
+WEBSITE = FOLDER.parent / "web" / "src" / "landing" / "results.json"
 NAMES = {
     "rules": "Simple rules (used when the model is down)",
     "baseline": "Logistic regression",
@@ -15,11 +16,68 @@ NAMES = {
 
 def main() -> None:
     parts = ["# Measured results\n\nThis page is written by `make results`. Nobody types these numbers.\n"]
-    for name, write in (("models", models),):
+    found = {}
+    for name, write in (("models", models), ("load", load)):
         file = FOLDER / "results" / f"{name}.json"
         if file.exists():
-            parts.append(write(json.loads(file.read_text())))
+            found[name] = json.loads(file.read_text())
+            parts.append(write(found[name]))
     (FOLDER / "results.md").write_text("\n".join(parts))
+    # The website shows the same numbers. They come from the same files, so the two can never differ.
+    WEBSITE.write_text(json.dumps(for_website(found["models"], found.get("load"))) + "\n")
+
+
+def for_website(models: dict, load: dict | None) -> dict:
+    names = ("rules", "baseline", "lightgbm", "transformer", "mix")
+    return {
+        "scores": {name: models["scores"][name]["test"] for name in names},
+        "thefts": models["thefts"],
+        "outcomes": models["outcomes"],
+        "data": models["data"],
+        "curves": models["curves"],
+        "load": load,
+    }
+
+
+def load(r: dict) -> str:
+    parts = ["## How fast is it, and what happens when a part stops?\n"]
+    if "speed" in r:
+        rows = "\n".join(
+            f"| {s['per_second']} | {s['sent']:,} | {s['accept_ms']['median']} ms | {s['accept_ms']['p99']} ms "
+            f"| {s['decision_ms']['median']} ms | {s['decision_ms']['p99']} ms | {s['decided_by_rules']} |"
+            for s in r["speed"]["steps"]
+        )
+        parts.append(f"""{head(r["speed"])}
+
+New payments arrive at a steady rate for {r["speed"]["steps"][0]["seconds"]} seconds. The sender does not wait for
+slow answers, so a slow system cannot hide. "Decided after" is from receiving the payment to its saved decision. The
+test ends at the first rate where 1 of 100 decisions takes more than a second.
+
+| Payments a second | Sent | "Accepted" after, half | 99 of 100 | Decided after, half | 99 of 100 | Decided by rules |
+| --- | --- | --- | --- | --- | --- | --- |
+{rows}
+
+Everything, also the program that sends the payments, runs on this one machine and shares its processors.
+""")
+    if "failures" in r:
+        rows = "\n".join(
+            f"| {part} | {f['off_for_seconds']} s | {f['accepted']:,} of {f['sent']:,} | {f['decided']:,} "
+            f"| {f['saved'] - f['decided']} | {f['decided_by_rules']:,} | {f['decision_ms']['max'] / 1000:.1f} s |"
+            for part, f in r["failures"]["stopped"].items()
+        )
+        first = next(iter(r["failures"]["stopped"].values()))
+        parts.append(f"""### One part is killed while payments keep coming
+
+{head(r["failures"])}
+
+{first["per_second"]} payments a second for {first["seconds"]} seconds. After ten seconds one part is killed at once, with
+no time to finish its work, and started again later.
+
+| Killed | Off for | Accepted | Decided | Lost | Decided by rules | Longest wait for a decision |
+| --- | --- | --- | --- | --- | --- | --- |
+{rows}
+""")
+    return "\n".join(parts)
 
 
 def models(r: dict) -> str:

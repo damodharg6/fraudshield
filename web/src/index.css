@@ -16,6 +16,11 @@
   --color-yellow-sheet: #ffe88a;
   --color-pink-sheet: #ffc4d0;
   --color-stop: #a30f3a;
+  /* Four lines in one chart. Checked for colour-blind readers. */
+  --color-line-1: #3f55dd;
+  --color-line-2: #d9480f;
+  --color-line-3: #0b8a6a;
+  --color-line-4: #8a4fb0;
 }
 
 @layer base {
