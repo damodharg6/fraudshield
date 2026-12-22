@@ -13,10 +13,13 @@
   <version>0.1.0</version>
   <packaging>pom</packaging>
   <modules>
+    <module>payment-events</module>
     <module>payment-api</module>
+    <module>decision-service</module>
   </modules>
   <properties>
     <java.version>25</java.version>
+    <resilience4j.version>2.4.0</resilience4j.version>
   </properties>
   <build>
     <plugins>

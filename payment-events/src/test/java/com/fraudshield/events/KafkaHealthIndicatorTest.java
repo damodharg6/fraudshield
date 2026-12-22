@@ -1,4 +1,4 @@
-package com.fraudshield.payment;
+package com.fraudshield.events;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

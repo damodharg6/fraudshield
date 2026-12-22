@@ -3,12 +3,30 @@ spring:
     name: payment-api
   datasource:
     hikari:
-      maximum-pool-size: 5
+      maximum-pool-size: 10
       connection-timeout: 2000
-  data:
-    redis:
-      timeout: 2s
-      connect-timeout: 2s
+      # Each service has its own schema and never reads the other one's tables.
+      schema: payments
+  flyway:
+    schemas: payments
+  kafka:
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+        linger.ms: 0
+        delivery.timeout.ms: 10000
+        request.timeout.ms: 5000
+  jackson:
+    deserialization:
+      # Without this, 12.5 cents would silently become 12.
+      accept-float-as-int: false
+  threads:
+    virtual:
+      enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
 
 server:
   shutdown: graceful

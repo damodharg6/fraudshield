@@ -1,4 +1,4 @@
-package com.fraudshield.payment;
+package com.fraudshield.events;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -9,10 +9,8 @@ import org.springframework.beans.factory.DisposableBean;
 import org.springframework.boot.health.contributor.AbstractHealthIndicator;
 import org.springframework.boot.health.contributor.Health;
 import org.springframework.kafka.core.KafkaAdmin;
-import org.springframework.stereotype.Component;
 
 /** Spring Boot checks PostgreSQL and Redis by itself, but it has no check for Kafka. */
-@Component
 class KafkaHealthIndicator extends AbstractHealthIndicator implements DisposableBean {
 
     private static final int TIMEOUT_MS = 2000;
