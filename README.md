@@ -19,15 +19,30 @@ desk with the real model. Nothing to install. All cards and payments are simulat
 
 Measured on 269,100 payments from three months the models never saw.
 
-- **Fast:** 400 payments a second on one machine with 4 processors. Half of the decisions took less than 11 ms, and
-  99 of 100 less than 234 ms.
+- **Fast:** 600 payments a second on one machine with 4 processors. Half of the decisions took less than 15 ms, and
+  99 of 100 less than 131 ms. The slowest of three runs managed 400.
 - **Nothing lost:** the model, the decision service, Redis and Kafka were killed one after the other while payments kept
-  coming. All 8,003 accepted payments got their decision.
+  coming. In three runs, all 24,008 accepted payments got their decision.
 - **The same live as in training:** real simulated customers go through the running system, and every score is compared
   with training.
 
 Every number comes from a script that you can run again. The method, more numbers and what is still weak are in
 [docs/results.md](docs/results.md).
+
+**[Read the paper (PDF)](web/public/fraudshield-paper.pdf)**, written in the IEEE format. It has not been reviewed or
+published. It compares FraudShield with five published papers, and its source is in [`paper`](paper).
+
+## What is different here
+
+- **Its bad days were measured.** None of the five papers that we compared reports what happens when a part is killed.
+- **Without the model, nobody is blocked.** The backup rules may only ask a person. If they could block, they would
+  refuse 40 of every 1,000 honest payments. The model refuses 0.64.
+- **The same answer everywhere.** Facts are worked out in Python, Java and TypeScript, and tests compare all three.
+- **The simulator was repaired first.** Its dates gave the category of a payment away, so a model could learn the
+  calendar and not fraud. [How it was found](docs/adr/0003-fix-the-simulated-data.md)
+
+Each building block is well known. What we did not find in those papers is all of them together, measured while parts
+fail.
 
 ## How it works
 
@@ -96,6 +111,7 @@ waits until everything is healthy. `make demo` sends the payments of 24 simulate
 | [`ml`](ml) | Data, both models, training, and the model service |
 | [`web`](web) | Landing page and review desk |
 | [`monitoring`](monitoring), [`loadtest`](loadtest) | Dashboard, alerts and load test |
+| [`paper`](paper) | The paper: LaTeX source, and the program that fills in the measured numbers |
 | [`docs/adr`](docs/adr) | Why each big choice was made, and what it costs |
 | [`docs/questions.md`](docs/questions.md) | Short answers to common questions about the design |
 
