@@ -1,5 +1,7 @@
 node_modules
 dist
-film
+/film
+.vercel
+.env*
 .DS_Store
 ._*

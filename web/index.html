@@ -8,6 +8,9 @@
       name="description"
       content="FraudShield gives each card payment a chance of fraud, approves it, stops it or asks a person, and says why. Java, Kafka, Redis, PostgreSQL and a transformer."
     />
+    <!-- While people read this page, the browser already fetches the model for the review desk. -->
+    <link rel="prefetch" href="model/trees.txt" />
+    <link rel="prefetch" href="model/transformer.bin" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
   </head>
   <body>

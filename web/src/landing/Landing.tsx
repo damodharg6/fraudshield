@@ -330,7 +330,7 @@ function RunIt() {
           Open the review desk
         </a>
       </div>
-      <div className="sheet sheet-APPROVE px-6 pb-6">
+      <div className="sheet sheet-APPROVE min-w-0 px-6 pb-6">
         <pre className="overflow-x-auto pt-4 font-sans text-lg leading-loose">{COMMANDS}</pre>
         <button type="button" className="button button-quiet mt-3" onClick={() => void copy()}>
           <span role="status">{message}</span>

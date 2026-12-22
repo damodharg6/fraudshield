@@ -36,7 +36,7 @@ function Page() {
           <Desk system={system} />
         ) : (
           <p role="status" className="px-4 sm:px-8">
-            {problem ? `The desk could not start. ${problem}. Reload the page to try again.` : "Loading the model, about 2 MB…"}
+            {problem ? `The desk could not start. ${problem}. Reload the page to try again.` : "Loading the model, about 1 MB…"}
           </p>
         )}
       </main>
