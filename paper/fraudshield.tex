@@ -31,7 +31,7 @@
 \title{FraudShield: Measuring a Card-Fraud Decision System While Its Parts Fail}
 
 \author{\IEEEauthorblockN{Giddaluru Damodhar}
-\IEEEauthorblockA{B.Tech, Computer Science and Engineering\\
+\IEEEauthorblockA{Final-year B.Tech student, Computer Science and Engineering\\
 India\\
 \url{https://github.com/damodharg6/fraudshield}}}
 
@@ -81,7 +81,7 @@ answer is ``ask a person''. We report what this protects and what it costs (Sect
 stored decision (Section~\ref{sec:failures}).
 \item \textbf{One model, checked in three places.} Features and scores are compared between the training code, the live
 services and a version that runs in the browser (Section~\ref{sec:equality}).
-\item \textbf{A repaired simulator.} We describe three problems in a widely used generator of card payments, one of which
+\item \textbf{A repaired simulator.} We describe three problems in a public generator of card payments, one of which
 lets a model learn the calendar and not fraud (Section~\ref{sec:data}).
 \end{itemize}
 
@@ -92,8 +92,9 @@ it behaves when parts of it fail.
 \section{Related Work}
 
 \textbf{Realistic evaluation.} Dal Pozzolo et al.~\cite{dalpozzolo2018} describe the conditions of a real fraud
-detection system: changing behaviour, rare fraud, and labels that arrive late. They show how much the way of evaluation
-matters. We follow their advice to split by time and to report measures that fit rare fraud.
+detection system: changing behaviour, rare fraud, and labels that arrive late. They also discuss which
+measures suit this problem. Like them, we test only on payments that are later than the training data, and use measures
+that fit rare fraud.
 
 \textbf{Sequence models.} Jurgovsky et al.~\cite{jurgovsky2018} treat fraud detection as the classification of a
 sequence with LSTM networks. Branco et al.~\cite{branco2020} use recurrent networks on the interleaved payments of many
@@ -115,6 +116,7 @@ It means that we did not find a measurement of it in the paper.
 \caption{What the Compared Papers Report}
 \label{tab:related}
 \centering
+\setlength{\tabcolsep}{4.6pt}
 \begin{tabular}{@{}llllcccc@{}}
 \toprule
 & & & & \multicolumn{4}{c}{Reported in the paper} \\
@@ -262,7 +264,7 @@ Every number in this section is produced by a public script and copied into this
 \caption{Detection on the Three Test Months}
 \label{tab:models}
 \centering
-\setlength{\tabcolsep}{3.4pt}
+\setlength{\tabcolsep}{2.3pt}
 \begin{tabular}{@{}lccccc@{}}
 \toprule
 Model & PR-AUC & Precision & Recall & \shortstack{False alarms\\per 1,000} & \shortstack{Money\\saved} \\
@@ -333,7 +335,7 @@ thefts, a difference of a few points can be chance.
   xtick={0,1,2,3,4}, xticklabels={0,5,10,20,50}, xlabel={Earlier payments that the transformer sees},
   ylabel={Share (\%)}, label style={font=\footnotesize}, tick label style={font=\footnotesize},
   grid=major, grid style={black!12}, axis line style={black!50}, line width=.9pt,
-  legend style={font=\scriptsize, draw=none, at={(.97,.34)}, anchor=east, fill=white, fill opacity=.85, text opacity=1},
+  legend style={font=\scriptsize, draw=none, at={(.97,.55)}, anchor=east, fill=white, fill opacity=.85, text opacity=1},
   legend cell align=left]
 \addplot[lineone, mark=*, mark size=1.8pt] table[x=place, y=found] {history.dat};
 \addplot[linetwo, densely dashed, mark=square*, mark size=1.7pt, mark options={solid}] table[x=place, y=first] {history.dat};

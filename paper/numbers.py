@@ -161,7 +161,7 @@ def about_load(r: dict) -> dict[str, str]:
         "BestSpeedSlow": f"{best['decision_ms']['p99']:.0f}",
         "SlowestRun": str(speeds[0]),
         "FastestRun": str(speeds[-1]),
-        "SpeedRuns": str(len(speeds)),
+        "SpeedRuns": {2: "two", 3: "three"}.get(len(speeds), str(len(speeds))),
         "FailureRuns": {2: "two", 3: "three"}.get(len(runs), str(len(runs))),
         "FailureTests": str(4 * len(runs)),
         "FailureAccepted": f"{accepted:,}",
