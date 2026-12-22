@@ -14,6 +14,35 @@ import torch
 from fraud_model.train import MODEL, ROOT, WORK
 
 FOLDER = ROOT / "web" / "public" / "model"
+# The lines of a tree that the browser needs, and how many digits. None keeps whole numbers as they are.
+NEEDED = {
+    "split_feature": None,
+    "threshold": 10,
+    "decision_type": None,
+    "left_child": None,
+    "right_child": None,
+    "leaf_value": 7,
+    "leaf_count": None,
+    "internal_count": None,
+    "cat_boundaries": None,
+    "cat_threshold": None,
+}
+
+
+def write_trees() -> None:
+    """LightGBM's own file without the training statistics, so visitors download much less."""
+    trees = []
+    for block in (MODEL / "trees.txt").read_text().split("\nTree=")[1:]:
+        lines = [block.split("\n", 1)[0]]
+        for line in block.split("\n\n", 1)[0].split("\n")[1:]:
+            name, _, values = line.partition("=")
+            if name in NEEDED:
+                digits = NEEDED[name]
+                if digits is not None:
+                    values = " ".join(f"{float(value):.{digits}g}" for value in values.split())
+                lines.append(f"{name}={values}")
+        trees.append("\n".join(lines))
+    (FOLDER / "trees.txt").write_text("".join(f"\nTree={tree}\n" for tree in trees))
 
 
 def write_weights() -> None:
@@ -27,8 +56,8 @@ def write_weights() -> None:
 
 def main() -> int:
     FOLDER.mkdir(parents=True, exist_ok=True)
-    for name in ("trees.txt", "model.json"):
-        shutil.copyfile(MODEL / name, FOLDER / name)
+    shutil.copyfile(MODEL / "model.json", FOLDER / "model.json")
+    write_trees()
     write_weights()
     return 0
 
