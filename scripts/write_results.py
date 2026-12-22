@@ -17,7 +17,7 @@ NAMES = {
 def main() -> None:
     parts = ["# Measured results\n\nThis page is written by `make results`. Nobody types these numbers.\n"]
     found = {}
-    for name, write in (("models", models), ("load", load)):
+    for name, write in (("models", models), ("timing", timing), ("load", load)):
         file = FOLDER / "results" / f"{name}.json"
         if file.exists():
             found[name] = json.loads(file.read_text())
@@ -37,6 +37,22 @@ def for_website(models: dict, load: dict | None) -> dict:
         "curves": models["curves"],
         "load": load,
     }
+
+
+def timing(r: dict) -> str:
+    rows = "\n".join(f"| {part} | {m['median_ms']} ms | {m['p99_ms']} ms |" for part, m in r["parts"].items())
+    return f"""## How long does one score take?
+
+{head(r)}
+
+Each part ran {r["times"]:,} times, one payment at a time, without the network.
+
+| Part | Half take less than | 99 of 100 take less than |
+| --- | --- | --- |
+{rows}
+
+The reasons take longer than the score, so only payments that are not approved get them.
+"""
 
 
 def load(r: dict) -> str:

@@ -21,7 +21,7 @@ port = $(or $(shell sed -n 's/^$(1)_PORT=//p' .env),$(2))
 TRAIN_STEPS := rules baseline lightgbm transformer mix certainty seeds
 PYTHON_ML = cd ml && uv run -q python -m
 
-.PHONY: help up monitoring down reset demo logs env smoke e2e load test test-unit test-ml check-ml web test-web data train export results
+.PHONY: help up monitoring down reset demo logs env smoke e2e load test test-unit test-ml check-ml web test-web data train export timing results
 help: ## Show the commands
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 14
 
@@ -88,6 +88,10 @@ export: ## Write the files for the live service and measure them
 	$(PYTHON_ML) fraud_model.report
 	$(PYTHON_ML) fraud_model.for_browser
 	$(PYTHON_ML) fraud_model.practice
+	@$(MAKE) --no-print-directory results
+
+timing: ## Measure how long one score takes
+	$(PYTHON_ML) fraud_model.timing
 	@$(MAKE) --no-print-directory results
 
 results: ## Write docs/results.md from the measured files
