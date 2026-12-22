@@ -82,7 +82,7 @@ class DecisionStore {
                 .list();
     }
 
-    private Decision toDecision(ResultSet row) throws SQLException {
+    Decision toDecision(ResultSet row) throws SQLException {
         return new Decision(
                 row.getString("payment_id"),
                 row.getString("card_id"),

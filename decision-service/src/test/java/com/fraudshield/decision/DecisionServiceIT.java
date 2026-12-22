@@ -1,6 +1,7 @@
 package com.fraudshield.decision;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 
 import com.fraudshield.decision.Score.Outcome;
@@ -9,6 +10,7 @@ import com.fraudshield.events.Topics;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
+import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -155,6 +157,33 @@ class DecisionServiceIT {
         assertThat(get("/decisions/" + afterwards.paymentId())).contains("\"BLOCK\"", "0.97", "amount_cents");
     }
 
+    @Test
+    void aPersonAnswersOnceAndTheAuditTrailCannotBeChanged() throws Exception {
+        MODEL.chance = 0.3;
+        String card = newCard();
+        PaymentReceived first = payment(card, 1);
+        PaymentReceived second = payment(card, 2);
+        send(first);
+        send(second);
+        waitFor(second);
+        assertThat(get("/decisions?show=waiting")).contains(first.paymentId(), second.paymentId());
+        assertThat(get("/decisions/" + second.paymentId() + "/before"))
+                .contains(first.paymentId())
+                .doesNotContain(second.paymentId());
+
+        String answer = "{\"verdict\": \"FRAUD\", \"reviewer\": \"Asha\", \"note\": \"Owner did not pay this\"}";
+        String path = "/decisions/" + first.paymentId() + "/review";
+        assertThat(post(path, answer)).isEqualTo(200);
+        assertThat(post(path, answer.replace("FRAUD", "GENUINE"))).isEqualTo(409);
+        assertThat(post(path, answer.replace("FRAUD", "MAYBE"))).isEqualTo(400);
+        assertThat(get("/decisions?show=waiting")).doesNotContain(first.paymentId()).contains(second.paymentId());
+        assertThat(get("/decisions/" + first.paymentId())).contains("\"FRAUD\"", "Asha");
+        assertThat(get("/summary")).contains("\"medianMs\"", "\"waiting\"");
+
+        for (String change : List.of("UPDATE decision SET outcome = 'APPROVE'", "DELETE FROM review"))
+            assertThatThrownBy(() -> database.sql(change).update()).hasMessageContaining("audit trail");
+    }
+
     /** The most important test: the live way (Kafka, Redis, Java) gives the features of the training way (Python). */
     @Test
     void liveFeaturesAreTheSameAsInTrainingEvenAfterRedisForgetsEverything() {
@@ -190,6 +219,16 @@ class DecisionServiceIT {
             var response = client.send(request, BodyHandlers.ofString());
             assertThat(response.statusCode()).isEqualTo(200);
             return response.body();
+        }
+    }
+
+    private int post(String path, String body) throws Exception {
+        try (var client = HttpClient.newHttpClient()) {
+            var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
+                    .header("Content-Type", "application/json")
+                    .POST(BodyPublishers.ofString(body))
+                    .build();
+            return client.send(request, BodyHandlers.discarding()).statusCode();
         }
     }
 
