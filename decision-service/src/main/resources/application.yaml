@@ -18,6 +18,10 @@ spring:
       group-id: decision-service
       auto-offset-reset: earliest
       enable-auto-commit: false
+      properties:
+        # After a crash Kafka waits this long before others may read the card's payments. The default is 45 seconds.
+        session.timeout.ms: 10000
+        heartbeat.interval.ms: 3000
     listener:
       ack-mode: batch
       concurrency: 6 # one for each part of the topic, so all parts are read at the same time
