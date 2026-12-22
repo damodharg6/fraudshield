@@ -113,14 +113,16 @@ def write_live_examples(data: Data, chance: Floats, rows: Ints) -> None:
 def write_java_examples(data: Data) -> None:
     """The first 200 payments of three cards that had fraud, with the features Python gave them."""
     p = data.payments
-    starts = [int(start) for start in np.unique(p.start[p.is_fraud]) if p.is_fraud[start : start + 200].any()]
+    first, count = np.unique(p.start, return_counts=True)
+    had_fraud = np.array([p.is_fraud[start : start + 200].any() for start in first])
+    starts = first[had_fraud & (count >= 200)][:3]
     places = ("home_lat", "home_long", "merchant_lat", "merchant_long")
     head = ["payment_id", "card_id", "paid_at_ms", "amount_cents", "category", *places, *FEATURES]
     JAVA_EXAMPLES.parent.mkdir(parents=True, exist_ok=True)
     with JAVA_EXAMPLES.open("w", newline="") as file:
         writer = csv.writer(file, lineterminator="\n")
         writer.writerow(head)
-        for row in (row for start in starts[:3] for row in range(start, start + 200)):
+        for row in (row for start in starts for row in range(start, start + 200)):
             whole = [p.payment_id[row], p.card[row], p.paid_at_ms[row], p.amount_cents[row]]
             decimals = [getattr(p, name)[row] for name in places] + list(data.features[row])
             writer.writerow(
