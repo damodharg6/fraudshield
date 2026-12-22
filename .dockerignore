@@ -1,0 +1,13 @@
+.env
+local.mk
+target/
+__pycache__/
+.venv/
+node_modules/
+.idea/
+.vscode/
+.DS_Store
+._*
+.git
+.github
+docs
