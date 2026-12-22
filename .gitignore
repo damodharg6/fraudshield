@@ -8,3 +8,8 @@ node_modules/
 .vscode/
 .DS_Store
 ._*
+data/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
