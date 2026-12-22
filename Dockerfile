@@ -6,8 +6,8 @@ COPY mvnw pom.xml ./
 COPY payment-events/pom.xml payment-events/
 COPY payment-api/pom.xml payment-api/
 COPY decision-service/pom.xml decision-service/
-# Download the packages first. Docker reuses this layer until a pom.xml changes.
-RUN ./mvnw -B -q dependency:go-offline
+# A build without code downloads the packages. Docker reuses this layer until a pom.xml changes.
+RUN ./mvnw -B -q package -DskipTests -Dspring-boot.repackage.skip
 COPY payment-events/src payment-events/src
 COPY payment-api/src/main payment-api/src/main
 COPY decision-service/src/main decision-service/src/main

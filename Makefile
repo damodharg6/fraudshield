@@ -16,13 +16,12 @@ else
 
 # Works with both the "docker compose" plugin and the separate "docker-compose" command.
 export COMPOSE := $(shell docker compose version >/dev/null 2>&1 && echo "docker compose" || echo "docker-compose")
-API_PORT = $(shell sed -n 's/^API_PORT=//p' .env)
-DECISION_PORT = $(shell sed -n 's/^DECISION_PORT=//p' .env)
+port = $(or $(shell sed -n 's/^$(1)_PORT=//p' .env),$(2))
 
 TRAIN_STEPS := rules baseline lightgbm transformer mix certainty seeds
 PYTHON_ML = cd ml && uv run -q python -m
 
-.PHONY: help up down reset demo logs env smoke e2e test test-unit test-ml check-ml data train export results
+.PHONY: help up monitoring down reset demo logs env smoke e2e load test test-unit test-ml check-ml web test-web data train export results
 help: ## Show the commands
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 14
 
@@ -30,13 +29,18 @@ up: env ## Start everything and wait until it is healthy
 	@# One Java service first. The second one then reuses its downloads.
 	$(COMPOSE) build payment-api
 	$(COMPOSE) up --build --detach --wait
-	@echo "Ready: http://127.0.0.1:$(or $(API_PORT),8020) takes payments, http://127.0.0.1:$(or $(DECISION_PORT),8021) shows decisions"
+	@echo "Ready. Open the review desk: http://127.0.0.1:$(call port,WEB,8022)"
+	@echo "Payments go to http://127.0.0.1:$(call port,API,8020)/payments. \"make demo\" sends some."
+
+monitoring: env ## Start Prometheus and Grafana too
+	$(COMPOSE) --profile monitoring up --detach --wait
+	@echo "Open the dashboard: http://127.0.0.1:$(call port,GRAFANA,3005)"
 
 down: ## Stop everything and keep the data
-	$(COMPOSE) down
+	$(COMPOSE) --profile monitoring down
 
 reset: ## Stop everything and DELETE its data (simulated payments and decisions)
-	$(COMPOSE) down --volumes
+	$(COMPOSE) --profile monitoring down --volumes
 
 demo: ## Send the sample payments, so the review desk has work
 	python3 scripts/sample.py
@@ -53,6 +57,10 @@ smoke: ## Write to and read from PostgreSQL, Redis and Kafka
 e2e: ## Send the sample through the running system and compare every score with training
 	python3 scripts/e2e.py
 
+load: ## Measure the speed, then stop one part after the other (about 6 minutes)
+	python3 scripts/load.py
+	@$(MAKE) --no-print-directory results
+
 test-unit: ## Fast tests, no Docker needed
 	python3 -m unittest discover -s tests
 	./mvnw -B -ntp test
@@ -62,6 +70,12 @@ test-ml: ## Tests of the data, features and models
 
 check-ml: ## Style and types of the Python code
 	cd ml && uv run -q ruff check . && uv run -q ruff format --check . && uv run -q mypy
+
+web: ## Install the packages of the website
+	cd web && npm ci --no-fund --no-audit
+
+test-web: ## Types, style and tests of the website
+	cd web && npm run check && npm test
 
 data: ## Make the simulated payments (about 5 minutes)
 	$(PYTHON_ML) fraud_model.generate

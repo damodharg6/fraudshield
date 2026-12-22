@@ -1,0 +1,5 @@
+node_modules
+dist
+film
+.DS_Store
+._*

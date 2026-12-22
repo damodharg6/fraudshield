@@ -1,6 +1,15 @@
 name: fraudshield
 
-# Every container has a memory limit. Together the limits are about 2.5 GB.
+# Every container has a memory limit. Together the limits are about 2.6 GB, and 0.5 GB more with monitoring.
+
+# Health checks: often while starting, so "make up" is quick. Rarely after that, because a check also costs processor time.
+x-check: &check
+  interval: 30s
+  timeout: 5s
+  retries: 3
+  start_period: 90s
+  start_interval: 2s
+
 services:
   postgres:
     image: postgres:18.7-alpine
@@ -13,10 +22,8 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql
     healthcheck:
+      <<: *check
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
-      interval: 2s
-      timeout: 3s
-      retries: 30
     mem_limit: 256m
 
   redis:
@@ -30,10 +37,8 @@ services:
     volumes:
       - redis-data:/data
     healthcheck:
+      <<: *check
       test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
-      interval: 2s
-      timeout: 3s
-      retries: 30
     mem_limit: 160m
 
   kafka:
@@ -63,20 +68,17 @@ services:
     volumes:
       - kafka-data:/var/lib/kafka/data
     healthcheck:
-      test: ["CMD-SHELL", "KAFKA_HEAP_OPTS=-Xmx64m /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server kafka:19092 > /dev/null 2>&1"]
-      interval: 5s
-      timeout: 10s
-      retries: 20
+      <<: *check
+      # Kafka's own tool starts a whole Java program, so bash only looks if the port is open.
+      test: ["CMD", "bash", "-c", "< /dev/tcp/kafka/19092"]
     mem_limit: 768m
 
   model-service:
     build: ml
     image: fraudshield-model-service:local
     healthcheck:
+      <<: *check
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
-      interval: 5s
-      timeout: 5s
-      retries: 20
     mem_limit: 512m
 
   payment-api:
@@ -93,11 +95,9 @@ services:
       postgres: {condition: service_healthy}
       kafka: {condition: service_healthy}
     healthcheck: &java-health
+      <<: *check
       # The Java image has no curl, so bash asks for the page and looks for "200" in the first line.
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health HTTP/1.0\\r\\n\\r\\n' >&3 && head -1 <&3 | grep -q 200"]
-      interval: 3s
-      timeout: 6s
-      retries: 30
     mem_limit: 384m
 
   decision-service:
@@ -117,6 +117,45 @@ services:
       kafka: {condition: service_healthy}
     healthcheck: *java-health
     mem_limit: 384m
+
+  web:
+    build: web
+    image: fraudshield-web:local
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8022}:8080"
+    healthcheck:
+      <<: *check
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/desk.html"]
+    mem_limit: 64m
+
+  # "make monitoring" starts these two.
+  prometheus:
+    image: prom/prometheus:v3.13.7
+    profiles: [monitoring]
+    command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.retention.time=2d]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9095}:9090"
+    mem_limit: 256m
+
+  grafana:
+    image: grafana/grafana:12.4.18
+    profiles: [monitoring]
+    environment:
+      # Everyone on this computer may look. Nobody can log in or change anything.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_AUTH_BASIC_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/provisioning/dashboards/fraudshield.json
+    volumes:
+      - ./monitoring/grafana:/etc/grafana/provisioning:ro
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3005}:3000"
+    mem_limit: 256m
 
 volumes:
   postgres-data:
