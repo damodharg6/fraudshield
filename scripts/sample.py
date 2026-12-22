@@ -26,6 +26,10 @@ def ask(url: str, body: dict | None = None) -> tuple[int, dict]:
             return answer.status, json.load(answer)
     except urllib.error.HTTPError as error:
         return error.code, {}
+    except urllib.error.URLError as error:
+        if isinstance(error.reason, ConnectionRefusedError):
+            raise SystemExit("FraudShield is not running. Start it with: make up") from None
+        raise
 
 
 def read() -> dict:
