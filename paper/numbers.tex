@@ -1,0 +1,92 @@
+% Written by numbers.py from the measured files. Do not edit.
+\newcommand{\Payments}{1,785,466}
+\newcommand{\Cards}{999}
+\newcommand{\Fraud}{9,376}
+\newcommand{\FraudShare}{0.53\%}
+\newcommand{\TrainPayments}{1,280,542}
+\newcommand{\TrainFraud}{6,842}
+\newcommand{\ValidationPayments}{235,824}
+\newcommand{\ValidationFraud}{1,344}
+\newcommand{\TestPayments}{269,100}
+\newcommand{\TestFraud}{1,190}
+\newcommand{\ModelRows}{%
+Rules (fallback) & -- & 7.7\% & 74.3\% & 39.54 & 95.7\% \\
+Logistic regression & 0.624 & 86.3\% & 44.4\% & 0.31 & 60.4\% \\
+LightGBM, 14 features & 0.945 & 85.8\% & 88.7\% & 0.65 & 90.3\% \\
+Transformer, 50 payments & 0.970 & 86.8\% & 94.0\% & 0.63 & 94.9\% \\
+\textbf{Combination (deployed)} & 0.977 & 86.9\% & 95.0\% & 0.64 & 96.2\% \\%
+}
+\newcommand{\TheftRows}{%
+LightGBM & 67.2\% & 90.4\% & 99.2\% \\
+Transformer & 67.2\% & 93.6\% & 96.8\% \\
+\textbf{Combination} & 73.6\% & 94.4\% & 98.4\% \\%
+}
+\newcommand{\Thefts}{125}
+\newcommand{\MixFound}{95.0\%}
+\newcommand{\MixPrecision}{86.9\%}
+\newcommand{\MixAlarms}{0.64}
+\newcommand{\MixFirst}{73.6\%}
+\newcommand{\OneFirst}{67.2\%}
+\newcommand{\TreesFirst}{67.2\%}
+\newcommand{\TransformerShare}{0.7}
+\newcommand{\TreesShare}{0.3}
+\newcommand{\TreesSharePercent}{30\%}
+\newcommand{\GainTransformer}{0.017 to 0.036}
+\newcommand{\GainMix}{0.004 to 0.009}
+\newcommand{\OtherSeeds}{0.967 and 0.969}
+\newcommand{\RulesPrecision}{7.7\%}
+\newcommand{\RulesHonest}{92.3\%}
+\newcommand{\RulesFound}{74.3\%}
+\newcommand{\RulesAlarms}{39.5}
+\newcommand{\RulesReviews}{42.6}
+\newcommand{\RulesReviewsTimes}{45}
+\newcommand{\RulesAlarmsTimes}{62}
+\newcommand{\Reviews}{0.95}
+\newcommand{\SentToPerson}{2.4\%}
+\newcommand{\Missed}{2.5\%}
+\newcommand{\LiveDifference}{$5.5\times10^{-7}$}
+\newcommand{\PastNoneAuc}{0.857}
+\newcommand{\PastNoneFound}{69.9\%}
+\newcommand{\PastFiveAuc}{0.960}
+\newcommand{\PastFiveFound}{91.8\%}
+\newcommand{\PastTenAuc}{0.971}
+\newcommand{\PastTenFound}{94.0\%}
+\newcommand{\PastTwentyAuc}{0.972}
+\newcommand{\PastTwentyFound}{94.1\%}
+\newcommand{\PastFiftyAuc}{0.970}
+\newcommand{\PastFiftyFound}{94.0\%}
+\newcommand{\PastFirstLow}{61.6\%}
+\newcommand{\PastFirstHigh}{67.2\%}
+\newcommand{\TimeTransformer}{0.35}
+\newcommand{\TimeTrees}{0.05}
+\newcommand{\TimeReasons}{2.19}
+\newcommand{\SpeedRows}{%
+50 & 1,000 & 2.1 & 3.9 & 6.4 & 11.2 \\
+100 & 2,001 & 1.3 & 2.1 & 4.5 & 8.9 \\
+200 & 4,001 & 1.0 & 4.7 & 3.7 & 16.3 \\
+300 & 6,001 & 0.9 & 2.9 & 3.5 & 12.2 \\
+400 & 8,001 & 0.9 & 4.7 & 3.9 & 33.3 \\
+500 & 10,001 & 1.0 & 3.8 & 4.9 & 37.6 \\
+600 & 12,001 & 1.4 & 5.1 & 14.6 & 131.0 \\%
+}
+\newcommand{\FailureRows}{%
+Model service & 15 & 2,000 & 0 & 1,058 & 0.4 \\
+Decision service & 5 & 2,001 & 0 & 0 & 10.5 \\
+Cache (Redis) & 5 & 2,001 & 0 & 0 & 5.5 \\
+Broker (Kafka) & 10 & 2,001 & 0 & 0 & 25.6 \\%
+}
+\newcommand{\BestSpeed}{600}
+\newcommand{\BestSpeedMedian}{15}
+\newcommand{\BestSpeedSlow}{131}
+\newcommand{\SlowestRun}{400}
+\newcommand{\FastestRun}{600}
+\newcommand{\SpeedRuns}{3}
+\newcommand{\FailureRuns}{three}
+\newcommand{\FailureTests}{12}
+\newcommand{\FailureAccepted}{24,008}
+\newcommand{\FailureLost}{0}
+\newcommand{\FailureRate}{50}
+\newcommand{\FailureSeconds}{40}
+\newcommand{\ModelOffRules}{1,058}
+\newcommand{\ModelOffWait}{0.4}
+\newcommand{\KafkaOffWait}{26}

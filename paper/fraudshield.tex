@@ -1,0 +1,476 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage[hidelinks]{hyperref}
+\usetikzlibrary{arrows.meta,positioning}
+\pgfplotsset{compat=1.17}
+\input{numbers}
+
+\definecolor{ink}{HTML}{1B2560}
+\definecolor{carbon}{HTML}{2F43C9}
+\definecolor{doubt}{HTML}{FFE88A}
+\definecolor{stop}{HTML}{FFC4D0}
+\definecolor{lineone}{HTML}{3F55DD}
+\definecolor{linetwo}{HTML}{D9480F}
+\definecolor{linethree}{HTML}{0B8A6A}
+\definecolor{linefour}{HTML}{8A4FB0}
+
+\hypersetup{
+  pdftitle={FraudShield: Measuring a Card-Fraud Decision System While Its Parts Fail},
+  pdfauthor={Giddaluru Damodhar}
+}
+
+\begin{document}
+
+\title{FraudShield: Measuring a Card-Fraud Decision System While Its Parts Fail}
+
+\author{\IEEEauthorblockN{Giddaluru Damodhar}
+\IEEEauthorblockA{B.Tech, Computer Science and Engineering\\
+India\\
+\url{https://github.com/damodharg6/fraudshield}}}
+
+\maketitle
+
+\begin{abstract}
+Work on card fraud usually reports how well a model separates fraud from honest payments. A running system must do
+more: decide when its model does not answer, lose no payment when a broker or a cache stops, and use the same inputs
+live as in training. This paper describes FraudShield, an open and repeatable card-fraud decision system, and measures
+these properties together. A small transformer reads the last 50 payments of a card, and gradient-boosted trees read 14
+hand-made features. On \TestPayments{} simulated payments from three later months, their combination finds \MixFound{}
+of the fraud and blocks \MixAlarms{} of every 1,000 honest payments. When the model does not answer within 150\,ms,
+simple rules take over. They may send a payment to a person but can never block it, because \RulesHonest{} of the
+payments that they select are honest. We killed the model service, the decision service, the cache and the broker in
+turn while payments kept arriving. In \FailureRuns{} runs, \FailureLost{} of \FailureAccepted{} accepted payments were
+lost. Over 2,000 payments, the deployed model differs from the training model by at most \LiveDifference. All payments
+are simulated, so the detection scores do not carry over to real fraud. The code, the data generator and every
+measurement script are public.
+\end{abstract}
+
+\begin{IEEEkeywords}
+credit card fraud detection, transformer, gradient boosting, stream processing, fault injection, training-serving skew
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+A card payment has to be approved or refused while the customer waits. If the system refuses too little, stolen cards
+are used. If it refuses too much, honest people cannot pay. Most research on this problem improves the model. In
+operation, the model is one part among several, and the others also decide what happens to the customer. A model server
+can be slow. A broker can stop. A feature that is computed in two programs can differ by a small amount that no error
+message shows.
+
+We ask three questions that a detection score does not answer:
+
+\begin{enumerate}
+\item What happens to payments, and to honest customers, while a part of the system is down?
+\item Does the running system give the same score as the training program?
+\item How much of a card's history does a sequence model need, and at which point of a theft does it help?
+\end{enumerate}
+
+The contributions of this paper are:
+
+\begin{itemize}
+\item \textbf{A fallback that cannot block.} When the model is not available, rules decide. By design, their strongest
+answer is ``ask a person''. We report what this protects and what it costs (Section~\ref{sec:fallback}).
+\item \textbf{Measured failures.} Each of four parts is killed under load, and every accepted payment is followed to its
+stored decision (Section~\ref{sec:failures}).
+\item \textbf{One model, checked in three places.} Features and scores are compared between the training code, the live
+services and a version that runs in the browser (Section~\ref{sec:equality}).
+\item \textbf{A repaired simulator.} We describe three problems in a widely used generator of card payments, one of which
+lets a model learn the calendar and not fraud (Section~\ref{sec:data}).
+\end{itemize}
+
+None of the building blocks is new. Transformers, boosted trees, the transactional outbox and the circuit breaker are
+all known. What we did not find in the systems that we compared is their combination together with a measurement of how
+it behaves when parts of it fail.
+
+\section{Related Work}
+
+\textbf{Realistic evaluation.} Dal Pozzolo et al.~\cite{dalpozzolo2018} describe the conditions of a real fraud
+detection system: changing behaviour, rare fraud, and labels that arrive late. They show how much the way of evaluation
+matters. We follow their advice to split by time and to report measures that fit rare fraud.
+
+\textbf{Sequence models.} Jurgovsky et al.~\cite{jurgovsky2018} treat fraud detection as the classification of a
+sequence with LSTM networks. Branco et al.~\cite{branco2020} use recurrent networks on the interleaved payments of many
+cards, and report a complete production system with 126.66\,ms at the 99.999th percentile under 500 events per second.
+They also note that the length of the history was their most sensitive setting, which is a reason for our experiment in
+Section~\ref{sec:history}. Padhi et al.~\cite{padhi2021} pre-train transformers on tabular sequences and publish a
+synthetic data set. A recent preprint, Chopper~\cite{chopper2026}, applies a transformer to all payments of a merchant.
+
+\textbf{Streaming systems.} SCARFF~\cite{carcillo2018} combines Kafka, Spark and Cassandra with a learning method for
+late labels, and is stable up to 200 transactions per second. It relies on the fault tolerance of its components.
+Railgun~\cite{gomes2021} computes exact sliding windows for fraud detection at up to one million events per second. It
+is designed to survive the failure of a node, and its authors state that checking the latency during recovery is still
+to be done.
+
+Table~\ref{tab:related} compares what these papers report. An empty cell does not mean that a system lacks a property.
+It means that we did not find a measurement of it in the paper.
+
+\begin{table*}[t]
+\caption{What the Compared Papers Report}
+\label{tab:related}
+\centering
+\begin{tabular}{@{}llllcccc@{}}
+\toprule
+& & & & \multicolumn{4}{c}{Reported in the paper} \\
+\cmidrule(l){5-8}
+Work & Payments & Model & Main subject & Speed & Parts killed & Live = training & Public code \\
+\midrule
+Dal Pozzolo et al.~\cite{dalpozzolo2018} & real, 75 million & random forests & learning with late labels & & & & \\
+SCARFF~\cite{carcillo2018} & real, 8 million & random forests & streaming and learning & yes & & & yes \\
+Branco et al.~\cite{branco2020} & real & recurrent network & sequence model in production & yes & & & \\
+Padhi et al.~\cite{padhi2021} & synthetic, 24 million & transformer & pre-training & & & & yes \\
+Railgun~\cite{gomes2021} & real & none & exact time windows & yes & & & \\
+\textbf{This work} & simulated, 1.8 million & transformer and trees & decisions during failures & yes & yes & yes & yes \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Data}
+\label{sec:data}
+
+Real card payments are private. We use the customers, shops and spending profiles of the open Sparkov
+generator~\cite{sparkov}, which is also the source of a data set in the Fraud Dataset Benchmark~\cite{grover2022}. While
+checking its output, we found three problems.
+
+\begin{enumerate}
+\item \textbf{Not repeatable.} The payments are drawn without a fixed seed, so every run gives other data.
+\item \textbf{The date decides the category.} Both are taken from the same random number. Honest payments from October
+to December came from only three categories, which hardly appeared before. A model that is tested on later months then
+sees the calendar, not fraud.
+\item \textbf{The owner disappears.} The generator removes the owner's payments on the days of a fraud. The absence of
+normal payments then gives the fraud away.
+\end{enumerate}
+
+We replaced the one function that draws payments. Date, category, time and amount are drawn separately from fixed
+seeds, and the owner keeps paying. Two runs give identical files. Amounts are converted at a fixed rate of 90 Indian
+rupees (INR) for one US dollar and stored as whole paise.
+
+The result has \Payments{} payments of \Cards{} cards over two years, of which \Fraud{} (\FraudShare) are fraud. We split
+by time. The models learn from January 2024 to June 2025 (\TrainPayments{} payments), all choices are made on July to
+September 2025 (\ValidationPayments), and the scores below are from October to December 2025 (\TestPayments{} payments,
+\TestFraud{} of them fraud).
+
+\section{Models}
+
+\subsection{Inputs}
+Both models see the payment and the same 50 earlier payments of the card. No input uses a fraud label, because a payment
+company learns the labels days or weeks later.
+
+\textbf{Trees.} LightGBM~\cite{ke2017} reads 14 features: the amount, category, hour, weekday and distance from home of
+the payment, the time and distance since the last one, and summaries of the history such as the usual amount of the card
+and of the category, and the amount spent in 24 hours.
+
+\textbf{Transformer.} The second model reads the payments as a sequence of 51 steps. Each step has 8 numbers and a
+learned embedding of its category. The network~\cite{vaswani2017} has two layers of width 64 with four attention heads
+and 105,249 parameters in total. A causal mask stops each step from seeing later ones, so every step of a training window
+is a training example. It is trained with AdamW for 12 epochs.
+
+\subsection{Combination and Decision}
+The final chance of fraud is
+\begin{equation}
+p = \TransformerShare\,p_{\text{transformer}} + \TreesShare\,p_{\text{trees}} .
+\end{equation}
+The weights were chosen on the validation months. Two limits turn $p$ into a decision. A payment is \emph{blocked} above
+the lowest limit that reaches 90\% precision on the validation months. Below it, the most suspicious payments are
+\emph{sent to a person}, up to one in 1,000, because people have limited time. All others are \emph{approved}. Payments
+that are not approved are explained with SHAP values~\cite{lundberg2020} of the trees.
+
+\section{System}
+\label{sec:system}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw=ink, line width=.6pt, align=center, minimum height=11mm, inner sep=4pt},
+  slip/.style={draw=ink, line width=.6pt, minimum width=17mm, minimum height=5mm, inner sep=2pt},
+  flow/.style={-{Stealth[length=2mm]}, draw=carbon, line width=.7pt},
+  note/.style={font=\scriptsize, align=left}]
+\node[box, draw=ink!60] (shop) {\textbf{Shop}\\sends a payment};
+\node[box, right=9mm of shop] (api) {\textbf{Payment API}\\saves it once,\\then accepts it};
+\node[box, right=9mm of api] (kafka) {\textbf{Kafka}\\keeps each card's\\payments in order};
+\node[box, right=9mm of kafka] (decision) {\textbf{Decision service}\\features, limits,\\first decision stays};
+\node[slip, right=12mm of decision, fill=doubt] (doubt) {Person};
+\node[slip, above=2.5mm of doubt] (ok) {Approved};
+\node[slip, below=2.5mm of doubt, fill=stop] (stop) {Blocked};
+\node[box, right=8mm of doubt] (desk) {\textbf{Review desk}\\fraud or genuine?};
+\node[box, above=11mm of decision] (model) {\textbf{Model service}\\transformer and trees};
+\node[box, left=6mm of model] (redis) {\textbf{Redis}\\last 50 payments};
+\node[box, right=6mm of model, densely dashed] (rules) {\textbf{Rules}\\can never block};
+\path (api.south west) ++(0,-12mm) coordinate (dbleft);
+\path (desk.south east |- dbleft) coordinate (dbright);
+\draw[draw=ink, line width=.6pt] (dbleft) rectangle ([yshift=-7mm]dbright);
+\path (dbleft) -- node[midway, yshift=-3.5mm] {\textbf{PostgreSQL}: payments, decisions and reviews. Triggers refuse
+every change to a stored decision.} (dbright);
+\draw[flow] (shop) -- (api);
+\draw[flow] (api) -- (kafka);
+\draw[flow] (kafka) -- (decision);
+\draw[flow] (decision) -- (doubt);
+\draw[flow] (decision.east) -- ++(5mm,0) |- (ok.west);
+\draw[flow] (decision.east) -- ++(5mm,0) |- (stop.west);
+\draw[flow] (doubt) -- (desk);
+\draw[flow, {Stealth[length=2mm]}-{Stealth[length=2mm]}] (decision) -- (model);
+\draw[flow, {Stealth[length=2mm]}-{Stealth[length=2mm]}] ([xshift=-9mm]decision.north) -- ++(0,5mm) -| (redis.south);
+\draw[flow, densely dashed] ([xshift=9mm]decision.north) -- ++(0,5mm) -| node[note, pos=.75, right] {no answer\\in 150 ms} (rules.south);
+\draw[flow] (api.south) -- node[note, right] {payment and message\\in one transaction} (api.south |- dbleft);
+\draw[flow] (decision.south) -- node[note, right] {decision and reasons} (decision.south |- dbleft);
+\draw[flow] (desk.south) -- node[note, left] {answer} (desk.south |- dbleft);
+\end{tikzpicture}
+\caption{The path of one payment. The dashed part is used only while the model does not answer.}
+\label{fig:system}
+\end{figure*}
+
+Fig.~\ref{fig:system} shows the path of a payment through two Java services and a Python model service.
+
+\subsection{Accept Once, Lose Nothing}
+The sender gives each payment an identifier, which is the primary key in PostgreSQL. Of 50 simultaneous copies, the
+database lets one win. The payment and its message to Kafka are saved in one transaction, a \emph{transactional
+outbox}~\cite{richardson2018}. A relay sends the messages and deletes them only after Kafka confirmed them. Kafka can
+deliver a message twice, so the decision is also stored under the payment identifier, and the first decision stays. The
+message is delivered at least once, and its effect happens once, as Helland~\cite{helland2016} recommends.
+
+\subsection{Keep the Order}
+Features depend on the order of a card's payments. Kafka~\cite{kreps2011} keeps messages with the same key in order, and
+the card is the key. Only one relay may send at a time, which an advisory lock in PostgreSQL guarantees.
+
+\subsection{One Definition of a Feature}
+A difference between training and serving is a known cause of silent errors~\cite{zinkevich,breck2017}. We store no
+running totals. Both sides compute all features from the raw list of the last 50 payments. Redis holds this list. If
+Redis is empty, the list is read from PostgreSQL.
+
+\subsection{Decide Without the Model}
+The decision service waits at most 150\,ms for the model. After an error, a late answer, or a chance outside $[0,1]$, the
+rules decide. If half of the last 20 calls failed, a circuit breaker stops calling for five seconds and then tries five
+payments. The rules select a payment if it is at least four times the usual amount and at least INR~18,000, or at night
+and at least INR~13,500. A selected payment goes to a person. The rules have only two answers, approve and
+ask a person, and a test covers their limits. Each stored decision names its version, so decisions of the rules can be
+found and checked later.
+
+\section{Evaluation}
+
+Every number in this section is produced by a public script and copied into this paper by a program.
+
+\subsection{Detection}
+
+\begin{table}[t]
+\caption{Detection on the Three Test Months}
+\label{tab:models}
+\centering
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Model & PR-AUC & Precision & Recall & \shortstack{False alarms\\per 1,000} & \shortstack{Money\\saved} \\
+\midrule
+\ModelRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\columnwidth, height=58mm, xmin=0, xmax=1, ymin=0, ymax=1.02,
+  xlabel={Recall (fraud that is found)}, ylabel={Precision}, label style={font=\footnotesize},
+  tick label style={font=\footnotesize}, grid=major, grid style={black!12}, axis line style={black!50},
+  legend style={font=\scriptsize, draw=none, at={(.03,.04)}, anchor=south west, fill=white, fill opacity=.85, text opacity=1},
+  legend cell align=left, no markers, line width=.9pt]
+\addplot[lineone] table[x=recall, y=mix] {curves.dat};
+\addplot[linetwo, densely dashed] table[x=recall, y=transformer] {curves.dat};
+\addplot[linethree, dash dot] table[x=recall, y=lightgbm] {curves.dat};
+\addplot[linefour, densely dotted] table[x=recall, y=baseline] {curves.dat};
+\legend{Combination, Transformer, LightGBM, Logistic regression}
+\end{axis}
+\end{tikzpicture}
+\caption{Precision and recall on the test months.}
+\label{fig:curves}
+\end{figure}
+
+Fraud is rare, so accuracy says little, and precision-recall curves are more informative than ROC
+curves~\cite{saito2015}. Table~\ref{tab:models} and Fig.~\ref{fig:curves} show the results. ``Money saved'' is the share
+of the stolen amount in blocked payments. The combination blocks \MixFound{} of the fraud, sends \SentToPerson{} to a
+person and misses \Missed.
+
+To see how certain the differences are, we drew the cards again with replacement 300 times. The transformer beats LightGBM
+by \GainTransformer{} PR-AUC (95\% interval), and the combination beats the transformer by \GainMix. Two other random
+starting points of the transformer gave \OtherSeeds.
+
+The limit was set for 90\% precision on the validation months and reached \MixPrecision{} on the test months. A limit
+that is chosen on the past does not hold exactly later.
+
+\subsection{When Is a Theft Noticed?}
+
+\begin{table}[t]
+\caption{Share of \Thefts{} Thefts That Are Stopped}
+\label{tab:thefts}
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+& \shortstack{At the 1st\\stolen payment} & By the 2nd & By the 3rd \\
+\midrule
+\TheftRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:models} counts stolen payments. In practice a card is closed after the first block, so we also count
+thefts: groups of stolen payments on one card with less than seven days between them. Table~\ref{tab:thefts} shows that
+the two models alone stop the same share at the first payment, and that the combination stops more. With \Thefts{}
+thefts, a difference of a few points can be chance.
+
+\subsection{How Much History Is Needed?}
+\label{sec:history}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\columnwidth, height=54mm, xmin=-.25, xmax=4.25, ymin=50, ymax=102,
+  xtick={0,1,2,3,4}, xticklabels={0,5,10,20,50}, xlabel={Earlier payments that the transformer sees},
+  ylabel={Share (\%)}, label style={font=\footnotesize}, tick label style={font=\footnotesize},
+  grid=major, grid style={black!12}, axis line style={black!50}, line width=.9pt,
+  legend style={font=\scriptsize, draw=none, at={(.97,.34)}, anchor=east, fill=white, fill opacity=.85, text opacity=1},
+  legend cell align=left]
+\addplot[lineone, mark=*, mark size=1.8pt] table[x=place, y=found] {history.dat};
+\addplot[linetwo, densely dashed, mark=square*, mark size=1.7pt, mark options={solid}] table[x=place, y=first] {history.dat};
+\legend{Stolen payments found, Thefts stopped at the 1st payment}
+\end{axis}
+\end{tikzpicture}
+\caption{The transformer, trained again with shorter histories.}
+\label{fig:history}
+\end{figure}
+
+We trained the transformer again with 0, 5, 10 and 20 earlier payments, with the same seed and settings
+(Fig.~\ref{fig:history}). Without history it finds \PastNoneFound{} of the stolen payments (PR-AUC \PastNoneAuc). Five
+earlier payments raise this to \PastFiveFound, and ten to \PastTenFound{} (\PastTenAuc). More payments add nothing: the
+PR-AUC is \PastTwentyAuc{} with 20 and \PastFiftyAuc{} with 50, and these gaps are as small as those between random
+starting points.
+
+The share of thefts that are stopped at the \emph{first} payment hardly changes. It lies between \PastFirstLow{} and
+\PastFirstHigh{} for all lengths. History helps from the second stolen payment on, when the first one is already in the
+list. Two things follow. For these data, a transformer that reads ten payments would be as good as ours and cheaper. And
+a longer history is not the way to notice the first stolen payment. Our simulated thefts are short bursts. Real fraud
+can be slower, so the result has to be checked on real data, where Branco et al.~\cite{branco2020} found the length to
+be important.
+
+\subsection{Is the Live Score the Training Score?}
+\label{sec:equality}
+We compare results, not code, at three levels.
+
+\emph{Features.} For 600 payments, the Java service and the browser version must give the same 14 features as the
+training program. This test runs on every change.
+
+\emph{Model.} The deployed model runs without the training libraries. On 2,000 random test payments, its largest
+difference from the training model is \LiveDifference.
+
+\emph{Whole system.} The payments of 24 simulated cards are sent through the running services. Each live score must be
+within $10^{-4}$ of the training score, and each decision to block must be the same. This test also runs on every change
+of the main branch.
+
+\subsection{Speed}
+
+\begin{table}[t]
+\caption{Speed on One Machine With Four Processors (Times in ms)}
+\label{tab:speed}
+\centering
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Accepted after} & \multicolumn{2}{c}{Decided after} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Per second & Sent & Median & 99\% & Median & 99\% \\
+\midrule
+\SpeedRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+On one processor core of an Apple M2, the transformer takes \TimeTransformer\,ms for a payment, the trees \TimeTrees\,ms
+and the explanation \TimeReasons\,ms (medians). For this reason only payments that are not approved are explained.
+
+For the whole system, a load generator sends payments at a fixed rate and does not wait for slow answers, because a
+waiting sender hides a slow system. All services, and the load generator, share one virtual machine with 4 processors
+and about 16\,GB of memory. We raise the rate until 1 of 100 decisions takes more than a second. Table~\ref{tab:speed} shows the last run. It
+handled \BestSpeed{} payments per second, with a median of \BestSpeedMedian\,ms from receiving a payment to its stored
+decision. These hosted machines differ: over \SpeedRuns{} runs, the highest rate that passed was between
+\SlowestRun{} and \FastestRun, and we tried no rate above 600.
+
+\subsection{Killing One Part at a Time}
+\label{sec:failures}
+
+\begin{table}[t]
+\caption{One Part Is Killed Under Load}
+\label{tab:failures}
+\centering
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Killed & \shortstack{Off for\\(s)} & \shortstack{Pay-\\ments} & Lost & \shortstack{Decided\\by rules} & \shortstack{Longest\\wait (s)} \\
+\midrule
+\FailureRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+Following the idea of chaos engineering~\cite{basiri2016}, we send \FailureRate{} payments per second for
+\FailureSeconds{} seconds. After ten seconds one part is killed at once, with no time to finish its work, and it is
+started again later. A payment counts as lost if it was accepted and has no stored decision at the end.
+
+Table~\ref{tab:failures} shows the last run. Over \FailureRuns{} runs with four failures each, \FailureLost{} of
+\FailureAccepted{} accepted payments were lost. Without the model, the longest wait was \ModelOffWait\,s, because the
+rules answer in its place. The other failures delay decisions and do not change them. A stopped broker delays them most,
+up to \KafkaOffWait\,s, while the payments wait in the outbox.
+
+The test also changed the design. In the first run, some payments waited 45\,s after the decision service was killed,
+because Kafka by default waits that long for a missing reader. We set this time to 10\,s before the other runs.
+
+\subsection{What the Fallback Protects, and What It Costs}
+\label{sec:fallback}
+On the test months the rules select \RulesFound{} of the fraud, but only \RulesPrecision{} of the payments that they
+select are fraud. If they were allowed to block, \RulesAlarms{} of every 1,000 honest payments would be refused,
+\RulesAlarmsTimes{} times as many as with the model. In our design they refuse none.
+
+The cost falls on people. The rules would send \RulesReviews{} of every 1,000 payments to a person, and the model sends
+\Reviews. That is \RulesReviewsTimes{} times the work. The fallback is therefore a bridge for minutes, and an alert calls
+a person when the rules decide more than 5\% of the payments.
+
+\section{Limitations}
+
+\textbf{Simulated data.} The spending profiles are American, and the thieves do not adapt. Real fraud is harder, and our
+scores cannot be compared with work on real or on unrepaired Sparkov data.
+
+\textbf{Known customers.} The same cards appear in all periods. The results do not show how the model works for a new
+bank.
+
+\textbf{Scale of the failures.} We tested short failures of one part at a low rate, on one machine with one broker and
+one database. Losing a disk loses data. If the database is away for more than a minute, messages move to a separate
+topic, and a person has to send them again.
+
+\textbf{Late decision.} The shop gets ``accepted'' first and the decision some milliseconds later. A card terminal needs
+both in one answer.
+
+\textbf{Partial explanations.} The reasons come from the trees, which are \TreesSharePercent{} of the final chance.
+
+\textbf{Related work.} Table~\ref{tab:related} covers five papers and is not a systematic review.
+
+\section{Conclusion}
+
+A fraud detection system should be judged by what happens to payments and customers on a bad day as well as by its
+detection score. FraudShield combines a small transformer with boosted trees, decides without them when it must, and
+lost none of the accepted payments when its parts were killed one at a time. Its fallback protects honest customers, at a
+price in human work that we measured. The most useful next steps are longer failures, several failures at once, and a
+test on real payments together with a bank.
+
+\section*{Code and Data}
+The code, the generator with its fixed seeds, the measured files and the source of this paper are at
+\url{https://github.com/damodharg6/fraudshield}. The model also runs in the browser at
+\url{https://fraudshield-two-theta.vercel.app}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
