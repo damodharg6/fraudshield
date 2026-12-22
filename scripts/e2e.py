@@ -1,51 +1,17 @@
-"""Sends payments to the running system (make up) and checks the decisions. It uses only Python's own library."""
+"""The whole system at once: payment API, Kafka, Redis, the decision service and the real model.
 
-import json
-import os
+It sends the sample payments and compares every live score with the score from training.
+"""
+
 import sys
-import time
-import urllib.error
-import urllib.request
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 
-API = f"http://127.0.0.1:{os.environ.get('API_PORT', '8020')}"
-DECISIONS = f"http://127.0.0.1:{os.environ.get('DECISION_PORT', '8021')}"
-CARD = "card-0007"
+import sample
 
-
-def ask(url: str, body: dict | None = None) -> tuple[int, dict]:
-    data = None if body is None else json.dumps(body).encode()
-    request = urllib.request.Request(url, data, {"Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(request, timeout=20) as answer:
-            return answer.status, json.load(answer)
-    except urllib.error.HTTPError as error:
-        return error.code, {}
-
-
-def payment(cents: int, category: str, at: datetime) -> dict:
-    return {
-        "paymentId": str(uuid.uuid4()),
-        "cardId": CARD,
-        "amountCents": cents,
-        "category": category,
-        "merchant": "Test Shop",
-        "merchantLat": 40.0,
-        "merchantLong": -75.0,
-        "paidAt": at.isoformat(),
-    }
-
-
-def decision(payment_id: str) -> dict:
-    end = time.monotonic() + 30
-    while time.monotonic() < end:
-        status, body = ask(f"{DECISIONS}/decisions/{payment_id}")
-        if status == 200:
-            return body["decision"]
-        time.sleep(0.05)
-    raise SystemExit(f"FAILED: no decision for {payment_id}")
+FULL_HISTORY = 51  # from this payment on, a card has the same 50 earlier payments as in training
+CLOSE = 1e-4
 
 
 def check(name: str, ok: bool, detail: object) -> None:
@@ -55,32 +21,57 @@ def check(name: str, ok: bool, detail: object) -> None:
 
 
 def main() -> None:
-    noon = datetime.now(UTC).replace(hour=12, minute=0, second=0, microsecond=0) - timedelta(days=2)
-    for number in range(12):  # an ordinary history: small purchases in the daytime
-        usual = payment(2500 + 100 * number, "grocery_pos", noon + timedelta(hours=number // 4, minutes=number))
-        check("payment accepted", ask(f"{API}/payments", usual)[0] == 202, usual["amountCents"]) if number == 0 else ask(
-            f"{API}/payments", usual
-        )
-    normal = decision(usual["paymentId"])
-    check("ordinary payment is approved", normal["outcome"] == "APPROVE", f"chance {normal['chance']:.4f}")
-    check("the model decided, not the rules", normal["version"].startswith("mix-"), normal["version"])
+    data = sample.read()
+    sent = sample.send_all(data)
+    sys.stdout.write(f"       {sent} payments sent\n")
 
-    night = noon + timedelta(hours=11)
-    strange = payment(98_000, "shopping_net", night)
-    ask(f"{API}/payments", strange)
-    stopped = decision(strange["paymentId"])
-    reasons = ", ".join(reason["feature"] for reason in stopped["reasons"])
-    check("large payment at night is stopped", stopped["outcome"] == "BLOCK", f"chance {stopped['chance']:.4f}, {reasons}")
+    compared, largest, fraud, stopped, rules, block_from = 0, 0.0, 0, 0, 0, sample.block_from()
+    for card in data["cards"]:
+        for payment in card["payments"][FULL_HISTORY:]:
+            *_, is_fraud, expected = payment
+            decision = sample.wait_for(payment[0])
+            if decision["chance"] is None:  # the model was too slow and the rules decided
+                rules += 1
+                continue
+            compared += 1
+            largest = max(largest, abs(decision["chance"] - expected))
+            fraud += is_fraud
+            stopped += is_fraud and decision["outcome"] == "BLOCK"
+            if (decision["outcome"] == "BLOCK") != (expected >= block_from):
+                raise SystemExit(f"FAILED: {payment[0]} is {decision['outcome']} but training says {expected}")
+    check("live scores are the scores from training", largest < CLOSE, f"{compared} compared, largest difference {largest:.1e}")
+    check("the model answered in time", rules <= compared * 0.02, f"{rules} payments decided by the rules")
+    # Fewer than in all test months, because the sample has mostly first payments of a theft. Those are the hardest.
+    check("every payment is blocked or not as in training", True, f"{stopped} of {fraud} frauds in the sample blocked")
 
-    same = payment(3000, "home", night + timedelta(hours=14))
+    fifty_sends_are_one_payment()
+
+
+def fifty_sends_are_one_payment() -> None:
+    now = datetime.now(UTC)
+    # A card that is not in the sample, so this never changes the comparison above.
+    first = body(now - timedelta(minutes=5))
     with ThreadPoolExecutor(50) as together:
-        codes = set(together.map(lambda _: ask(f"{API}/payments", same)[0], range(50)))
-    check("50 sends of one payment are all accepted", codes == {202}, codes)
-    decision(same["paymentId"])
-    after = payment(3100, "home", night + timedelta(hours=14, minutes=5))
-    ask(f"{API}/payments", after)
-    count = decision(after["paymentId"])["features"]["payments1h"]
-    check("and count as one payment", count == 1, f"{count} payment in the last hour")
+        codes = set(together.map(lambda _: sample.ask(f"{sample.API}/payments", first)[0], range(50)))
+    check("50 sends at the same time are accepted", codes == {202}, codes)
+    second = body(now)
+    before = sample.wait_for(first["paymentId"])["features"]["payments1h"]
+    sample.ask(f"{sample.API}/payments", second)
+    after = sample.wait_for(second["paymentId"])["features"]["payments1h"]
+    check("and count as one payment", after - before == 1, f"{after - before} more in the last hour")
+
+
+def body(at: datetime) -> dict:
+    return {
+        "paymentId": str(uuid.uuid4()),
+        "cardId": "card-0999",
+        "amountCents": 3000,
+        "category": "home",
+        "merchant": "Test Shop",
+        "merchantLat": 40.0,
+        "merchantLong": -75.0,
+        "paidAt": at.isoformat(),
+    }
 
 
 if __name__ == "__main__":

@@ -22,7 +22,7 @@ DECISION_PORT = $(shell sed -n 's/^DECISION_PORT=//p' .env)
 TRAIN_STEPS := rules baseline lightgbm transformer mix certainty seeds
 PYTHON_ML = cd ml && uv run -q python -m
 
-.PHONY: help up down logs env smoke e2e test test-unit test-ml check-ml data train export results
+.PHONY: help up down reset demo logs env smoke e2e test test-unit test-ml check-ml data train export results
 help: ## Show the commands
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 14
 
@@ -35,6 +35,12 @@ up: env ## Start everything and wait until it is healthy
 down: ## Stop everything and keep the data
 	$(COMPOSE) down
 
+reset: ## Stop everything and DELETE its data (simulated payments and decisions)
+	$(COMPOSE) down --volumes
+
+demo: ## Send the sample payments, so the review desk has work
+	python3 scripts/sample.py
+
 logs: ## Follow the logs
 	$(COMPOSE) logs --follow
 
@@ -44,7 +50,7 @@ env:
 smoke: ## Write to and read from PostgreSQL, Redis and Kafka
 	@scripts/smoke.sh
 
-e2e: ## Send real payments through the running system and check the decisions
+e2e: ## Send the sample through the running system and compare every score with training
 	python3 scripts/e2e.py
 
 test-unit: ## Fast tests, no Docker needed
@@ -66,6 +72,8 @@ train: ## Train and compare all models (about 7 minutes)
 export: ## Write the files for the live service and measure them
 	$(PYTHON_ML) fraud_model.export
 	$(PYTHON_ML) fraud_model.report
+	$(PYTHON_ML) fraud_model.for_browser
+	$(PYTHON_ML) fraud_model.practice
 	@$(MAKE) --no-print-directory results
 
 results: ## Write docs/results.md from the measured files
