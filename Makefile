@@ -18,7 +18,10 @@ else
 export COMPOSE := $(shell docker compose version >/dev/null 2>&1 && echo "docker compose" || echo "docker-compose")
 API_PORT = $(shell sed -n 's/^API_PORT=//p' .env)
 
-.PHONY: help up down logs env smoke test test-unit
+TRAIN_STEPS := rules baseline lightgbm transformer mix certainty seeds
+PYTHON_ML = cd ml && uv run -q python -m
+
+.PHONY: help up down logs env smoke test test-unit test-ml check-ml data train export results
 help: ## Show the commands
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 14
 
@@ -41,6 +44,26 @@ smoke: ## Write to and read from PostgreSQL, Redis and Kafka
 test-unit: ## Fast tests, no Docker needed
 	python3 -m unittest discover -s tests
 	./mvnw -B -ntp test
+
+test-ml: ## Tests of the data, features and models
+	cd ml && uv run -q pytest -q
+
+check-ml: ## Style and types of the Python code
+	cd ml && uv run -q ruff check . && uv run -q ruff format --check . && uv run -q mypy
+
+data: ## Make the simulated payments (about 5 minutes)
+	$(PYTHON_ML) fraud_model.generate
+
+train: ## Train and compare all models (about 7 minutes)
+	@for step in $(TRAIN_STEPS); do (cd ml && uv run -q python -m fraud_model.train $$step) || exit 1; done
+
+export: ## Write the files for the live service and measure them
+	$(PYTHON_ML) fraud_model.export
+	$(PYTHON_ML) fraud_model.report
+	@$(MAKE) --no-print-directory results
+
+results: ## Write docs/results.md from the measured files
+	python3 scripts/write_results.py
 
 test: ## All tests, with real containers
 	python3 -m unittest discover -s tests

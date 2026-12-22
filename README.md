@@ -3,8 +3,8 @@
 FraudShield decides, while a payment is happening, whether to **approve** it, **block** it or send it to a
 person for **review**, and it says why. All data is simulated. No real card data is used.
 
-> **Status: phase 1 of 7.** The database, cache, message stream and first Java service start with one command.
-> The fraud model, live decisions and review screen are not built yet. This page will show only what runs.
+> **Status: phase 2 of 7.** The models are trained and measured. On unseen months they find 95% of the fraud, and
+> 87% of the payments they stop really are fraud. Live decisions and the review screen are not built yet.
 
 ## The problem
 
@@ -28,8 +28,8 @@ flowchart LR
 | Phase | What | State |
 | --- | --- | --- |
 | 1 | One command starts everything, tests and CI | Done |
-| 2 | Simulated data, split by time, baseline, LightGBM and a transformer compared | Next |
-| 3 | Payment stream where a repeated payment gets one decision | |
+| 2 | Simulated data, split by time, baseline, LightGBM and a transformer compared | [Done](docs/results.md) |
+| 3 | Payment stream where a repeated payment gets one decision | Next |
 | 4 | Live behaviour features, scores and reasons | |
 | 5 | Decisions continue when the model is down | |
 | 6 | Review screen, audit history, monitoring | |

@@ -1,6 +1,9 @@
-"""Train and compare the models. Run one step or all of them:
+"""Train and compare the models, one step at a time:
 
-    python -m fraud_model.train rules baseline lightgbm transformer mix seeds certainty
+    python -m fraud_model.train rules        (then baseline, lightgbm, transformer, mix, seeds, certainty)
+
+"make train" runs all of them. Each step is a program of its own, because LightGBM and PyTorch crash on a
+Mac when one process uses both.
 
 Every choice (cut-off, number of trees, best epoch, mix of models) uses validation months only. The test
 months are scored once, at the end of each step.
@@ -221,13 +224,13 @@ STEPS: dict[str, Callable[[Data], None]] = {
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("steps", nargs="+", choices=STEPS)
+    parser.add_argument("step", choices=STEPS)
+    step = parser.parse_args().step
     data = Data()
     say(f"{data.train.sum():,} train, {data.validation.sum():,} validation, {data.test.sum():,} test")
-    for step in parser.parse_args().steps:
-        started = time.perf_counter()
-        STEPS[step](data)
-        say(f"{step} took {time.perf_counter() - started:.0f} s")
+    started = time.perf_counter()
+    STEPS[step](data)
+    say(f"{step} took {time.perf_counter() - started:.0f} s")
     return 0
 
 
