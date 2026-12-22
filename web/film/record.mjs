@@ -133,8 +133,8 @@ await isTrue(sheet.getByText("Approved", { exact: true }).first());
 await say("A usual amount, in a usual shop: approved.");
 await hold(4);
 
-await say("Now the same card pays $950 online, at 11 at night.");
-await click(button("$950 online at night"));
+await say("Now the same card pays ₹85,500 online, at 11 at night.");
+await click(button("₹85,500 online at night"));
 await hold(1.6);
 await click(button("Pay"));
 await isTrue(sheet.getByText("Stopped", { exact: true }).first());
@@ -165,8 +165,8 @@ await hold(1);
 
 await say("When the model is not sure, a person decides.");
 await glide({ zoom: 1.1, left: 74, top: 100 }, 1.1);
-await click(page.getByRole("listitem").filter({ hasText: "$1,110.48" }).getByRole("button"));
-await isTrue(sheet.getByRole("heading", { name: "$1,110.48" }));
+await click(page.getByRole("listitem").filter({ hasText: "₹99,943.20" }).getByRole("button"));
+await isTrue(sheet.getByRole("heading", { name: "₹99,943.20" }));
 await hold(2.4);
 await say("The reasons and the history are right there.");
 await glide({ zoom: 1.3, left: 400, top: 230 }, 1);

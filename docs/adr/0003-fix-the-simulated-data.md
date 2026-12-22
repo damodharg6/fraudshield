@@ -14,7 +14,14 @@ three problems:
 **Decision.** We keep Sparkov's customers, shops and spending habits, and replace the one function that draws the
 payments. Date, category, time and amount are now drawn separately, from fixed seeds. The owner keeps paying.
 
+Sparkov makes US dollars. We turn each dollar into ₹90 and store whole paise. The rate is fixed and is not today's
+exchange rate, so the same command always makes the same data.
+
 **How we know it works.** Two runs give files with the same SHA-256, and each category has the same share in every
 quarter.
 
-**What we give up.** Our scores cannot be compared with other projects that use the original data.
+Changing the currency changed no decision: the transformer divides the amount by 90 first and sees the same numbers as
+before.
+
+**What we give up.** The spending habits are still American. Our scores cannot be compared with other projects that use
+the original data.

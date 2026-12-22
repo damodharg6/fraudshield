@@ -8,7 +8,7 @@ FraudShield decides on a card payment while it happens. It gives each payment a 
 **[Try it in your browser](https://fraudshield-two-theta.vercel.app/)**. The page has a one-minute film and the review
 desk with the real model. Nothing to install. All cards and payments are simulated.
 
-[![The review desk: a payment of $950 at night is stopped, with the reasons and the card's last 50 payments](docs/images/review-desk.png)](https://fraudshield-two-theta.vercel.app/desk.html)
+[![The review desk: a payment of ₹85,500 at night is stopped, with the reasons and the card's last 50 payments](docs/images/review-desk.png)](https://fraudshield-two-theta.vercel.app/desk.html)
 
 ## Results
 
@@ -105,7 +105,8 @@ live services, or the model in the browser.
 
 ## What it cannot do
 
-- The payments are simulated. Real thieves change what they do, so real fraud is harder to find.
+- The payments are simulated, with American spending habits and every dollar turned into ₹90. Real thieves also change
+  what they do, so real fraud is harder to find.
 - The limit for stopping was set for 90% precision and gave 86.9% on later months. It needs regular checks.
 - The shop gets "accepted" at once and the decision a few milliseconds later. A card terminal needs both in one answer.
 - One Kafka broker and one database: losing a disk loses data.
