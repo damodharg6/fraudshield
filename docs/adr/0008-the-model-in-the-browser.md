@@ -14,5 +14,5 @@ not know which one they have.
 14 facts for 600 payments. Every decision in the list is compared with Python's score too.
 
 **What we give up.** The website shows the model and the desk, but not Kafka, Redis or the failure handling. The page
-says so. Visitors download about 2 MB, and the model's numbers are public. For a real fraud system that would be a
+says so. Visitors download about 1 MB, and the model's numbers are public. For a real fraud system that would be a
 mistake, because thieves could test their payments against it.
