@@ -53,6 +53,20 @@ class ScoringTest {
     }
 
     @Test
+    void practiceEndsWhenTheModelAnswersInTime() {
+        assertThat(new ModelWarmUp(model).warmUp(Duration.ofSeconds(20))).isTrue();
+        assertThat(fake.calls).hasValueGreaterThanOrEqualTo(50);
+    }
+
+    @Test
+    void practiceGivesUpWhenTheModelIsDown() {
+        fake.status = 500;
+        long started = System.nanoTime();
+        assertThat(new ModelWarmUp(model).warmUp(Duration.ofMillis(300))).isFalse();
+        assertThat(Duration.ofNanos(System.nanoTime() - started)).isLessThan(Duration.ofSeconds(2));
+    }
+
+    @Test
     void whenTheModelKeepsFailingWeStopAskingAndTheRulesDecide() {
         fake.status = 500;
         var reliable = new ReliableScorer(model, new FallbackRules(), new SimpleMeterRegistry());
