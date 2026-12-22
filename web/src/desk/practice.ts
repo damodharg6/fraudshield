@@ -1,5 +1,5 @@
 import { features, HISTORY, type Payment, type Place, steps } from "../model/features";
-import { Model } from "../model/model";
+import { Model, type Reason } from "../model/model";
 import { awayFrom, getSample, type Sample, toCards } from "./sample";
 import type { Card, FeatureValues, FraudSystem, Item, NewPayment, Outcome, Show, Verdict } from "./system";
 
@@ -83,9 +83,9 @@ export class PracticeSystem implements FraudSystem {
     const values = features(now, home, history);
     // The history of a card is given, so only later payments need a decision.
     const isHistory = known.length < HISTORY;
-    const { chance, reasons } = isHistory
-      ? { chance: 0, reasons: [] }
-      : this.model.score(values, steps(home, known).slice(-HISTORY));
+    const chance = isHistory ? 0 : this.model.chance(values, steps(home, known).slice(-HISTORY));
+    const { model } = this;
+    let reasons: Reason[] | undefined;
     const outcome: Outcome =
       chance >= this.cutoffs.blockFrom ? "BLOCK" : chance >= this.cutoffs.reviewFrom ? "REVIEW" : "APPROVE";
     const item: Item = {
@@ -99,7 +99,10 @@ export class PracticeSystem implements FraudSystem {
         outcome,
         chance,
         version: this.model.settings.version,
-        reasons,
+        // Worked out when somebody opens the payment, so the desk starts quickly.
+        get reasons() {
+          return (reasons ??= model.reasons(values, chance));
+        },
         features: toNames(values),
       },
       review: null,

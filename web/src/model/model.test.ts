@@ -21,7 +21,8 @@ test("the browser gives the same chance and the same reasons as Python", () => {
       ([paidAtMs, cents, category, secondsSinceLast, homeKm, lastKm]) =>
         ({ paidAtMs, cents, category, secondsSinceLast, homeKm, lastKm }) as Step,
     );
-    const { chance, reasons } = model.score(example.features, history);
+    const chance = model.chance(example.features, history);
+    const reasons = model.reasons(example.features, chance);
     expect(Math.abs(chance - example.chance)).toBeLessThan(1e-4);
     expect(reasons.map((reason) => reason.feature)).toEqual(example.reasons.map(([feature]) => feature));
     reasons.forEach((reason, i) => expect(reason.weight).toBeCloseTo(example.reasons[i]![1] as number, 2));

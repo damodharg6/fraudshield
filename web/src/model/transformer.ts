@@ -32,13 +32,14 @@ export class Transformer {
       const category = embedding.subarray(categories[t]! * 16, categories[t]! * 16 + 16);
       return this.linear("enter", Float64Array.of(...step, ...category)).map((v, i) => v + position[t * WIDTH + i]!);
     });
-    for (let layer = 0; layer < LAYERS; layer++) rows = this.block(`blocks.${layer}`, rows);
+    // Only the newest step gets an answer, so the last layer has to finish only that one.
+    for (let layer = 0; layer < LAYERS; layer++) rows = this.block(`blocks.${layer}`, rows, layer === LAYERS - 1);
     const logit = this.linear("leave", this.normal("normal", rows.at(-1)!))[0]!;
     return 1 / (1 + Math.exp(-logit));
   }
 
-  private block(name: string, rows: Row[]): Row[] {
-    const looked = this.lookBack(name, rows);
+  private block(name: string, rows: Row[], onlyNewest: boolean): Row[] {
+    const looked = this.lookBack(name, rows, onlyNewest ? rows.length - 1 : 0);
     return looked.map((row) => {
       const inside = this.linear(`${name}.think.0`, this.normal(`${name}.normal_2`, row)).map(gelu);
       return add(row, this.linear(`${name}.think.2`, inside));
@@ -46,9 +47,10 @@ export class Transformer {
   }
 
   /** Attention: each payment asks which earlier payments matter for it, and takes a mix of them. */
-  private lookBack(name: string, rows: Row[]): Row[] {
+  private lookBack(name: string, rows: Row[], from: number): Row[] {
     const asked = rows.map((row) => this.linear(`${name}.ask`, this.normal(`${name}.normal_1`, row)));
-    return rows.map((row, t) => {
+    return rows.slice(from).map((row, index) => {
+      const t = from + index;
       const seen = new Float64Array(WIDTH);
       for (let head = 0; head < HEADS; head++) {
         const query = head * SIZE;

@@ -37,7 +37,7 @@ export class Model {
     return new Model(settings, new Trees(trees), new Transformer(weights));
   }
 
-  score(values: number[], history: Step[]): { chance: number; reasons: Reason[] } {
+  chance(values: number[], history: Step[]): number {
     const steps = [...history, newestStep(values)];
     const sequence = this.transformer.chance(
       steps.map(stepNumbers),
@@ -46,11 +46,12 @@ export class Model {
     const share = this.settings.transformer_share;
     const trees = 1 / (1 + Math.exp(-this.trees.score(values)));
     const both = share * logOdds(sequence) + (1 - share) * logOdds(trees);
-    const chance = 1 / (1 + Math.exp(-both));
-    return { chance, reasons: chance >= this.settings.review_from ? this.reasons(values) : [] };
+    return 1 / (1 + Math.exp(-both));
   }
 
-  private reasons(values: number[]): Reason[] {
+  /** The strongest reasons. They take longer than the chance, and an approved payment has none. */
+  reasons(values: number[], chance: number): Reason[] {
+    if (chance < this.settings.review_from) return [];
     return this.trees
       .reasons(values)
       .map((weight, i) => ({ feature: FEATURES[i]!, weight }))
