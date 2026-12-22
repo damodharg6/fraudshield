@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: decision-service
+  datasource:
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 2000
+      # Each service has its own schema and never reads the other one's tables.
+      schema: decisions
+  flyway:
+    schemas: decisions
+  data:
+    redis:
+      timeout: 2s
+      connect-timeout: 2s
+  kafka:
+    consumer:
+      group-id: decision-service
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+    listener:
+      ack-mode: batch
+      concurrency: 3
+    producer:
+      acks: all
+  mvc:
+    problemdetails:
+      enabled: true
+
+model:
+  url: http://127.0.0.1:8021
+  timeout: 150ms
+
+server:
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-components: always
+      show-details: never
