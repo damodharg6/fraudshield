@@ -5,7 +5,10 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   base: "./", // relative links, so the pages also work in a sub-folder on GitHub Pages
-  build: { rolldownOptions: { input: ["index.html", "desk.html"] } },
+  build: {
+    rolldownOptions: { input: ["index.html", "desk.html"] },
+    assetsInlineLimit: 0, // the security policy of the site refuses fonts that are written into the CSS
+  },
   server: { port: 5190, strictPort: true },
   test: { environment: "jsdom", setupFiles: "./src/test-setup.ts" },
 });

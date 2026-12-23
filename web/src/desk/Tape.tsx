@@ -1,8 +1,7 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { Item } from "./system";
 import { categoryName, money, OUTCOME, when } from "./words";
 
-const FILL = { APPROVE: "fill-white-sheet", REVIEW: "fill-yellow-sheet", BLOCK: "fill-pink-sheet" };
 const HEIGHT = 96;
 const STEP = 12;
 
@@ -16,6 +15,8 @@ export function Tape({ before, now }: { before: Item[]; now: Item }) {
   const width = 51 * STEP;
   const offset = (51 - items.length) * STEP;
   const { decision } = shown ?? now;
+  const lines = useId();
+  const fill = { APPROVE: "var(--color-paper)", REVIEW: `url(#${lines})`, BLOCK: "var(--color-stop)" };
   return (
     <div>
       <svg
@@ -25,6 +26,9 @@ export function Tape({ before, now }: { before: Item[]; now: Item }) {
         aria-label={`The ${before.length} payments before this one, and this one at the right end`}
         onMouseLeave={() => setShown(null)}
       >
+        <pattern id={lines} width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <path d="M0 0V4" className="stroke-ink" strokeWidth="3" />
+        </pattern>
         <line x1="0" x2={width} y1={HEIGHT + 1} y2={HEIGHT + 1} className="stroke-ink" strokeWidth="1.5" />
         {items.map((item, index) => {
           const tall = height(item);
@@ -39,25 +43,27 @@ export function Tape({ before, now }: { before: Item[]; now: Item }) {
                 width={STEP - 3}
                 height={tall}
                 strokeWidth="1.5"
-                className={isNow ? "fill-carbon stroke-carbon" : `${FILL[item.decision.outcome]} stroke-ink`}
+                fill={isNow ? "var(--color-ink)" : fill[item.decision.outcome]}
+                className="stroke-ink"
                 opacity={shown && shown !== item ? 0.45 : 1}
               />
             </g>
           );
         })}
       </svg>
-      <p className="number mt-2 min-h-12 text-sm">
+      <p className="mt-2 min-h-12">
         <strong>{shown && shown !== now ? "Earlier payment" : "This payment"}:</strong> {money(decision.amountPaise)} at{" "}
         {decision.merchant}, {when(decision.paidAt)}
       </p>
-      <details className="text-sm">
+      <p className="mt-1">Taller means more money. This payment is black, stopped ones are red.</p>
+      <details className="mt-1">
         <summary className="link cursor-pointer">Show these payments as a list</summary>
-        <div className="mt-3 max-h-64 overflow-auto bg-white-sheet">
-          <table className="number w-full text-left">
-            <thead className="sticky top-0 bg-white-sheet">
+        <div className="mt-3 max-h-64 overflow-auto text-[0.9375rem]">
+          <table className="w-full text-left">
+            <thead className="sticky top-0 bg-paper">
               <tr>
                 {["When", "Amount", "Kind of shop", "Decision"].map((name) => (
-                  <th key={name} scope="col" className="px-3 py-2">
+                  <th key={name} scope="col" className="py-2 pr-3">
                     {name}
                   </th>
                 ))}
@@ -65,11 +71,11 @@ export function Tape({ before, now }: { before: Item[]; now: Item }) {
             </thead>
             <tbody>
               {before.map(({ decision: past }) => (
-                <tr key={past.paymentId} className="border-t border-line">
-                  <td className="px-3 py-1.5 whitespace-nowrap">{when(past.paidAt)}</td>
-                  <td className="px-3 py-1.5">{money(past.amountPaise)}</td>
-                  <td className="px-3 py-1.5">{categoryName(past.category)}</td>
-                  <td className="px-3 py-1.5">{OUTCOME[past.outcome]}</td>
+                <tr key={past.paymentId} className="dotted">
+                  <td className="py-1.5 pr-3 whitespace-nowrap">{when(past.paidAt)}</td>
+                  <td className="py-1.5 pr-3">{money(past.amountPaise)}</td>
+                  <td className="py-1.5 pr-3">{categoryName(past.category)}</td>
+                  <td className="py-1.5 pr-3">{OUTCOME[past.outcome]}</td>
                 </tr>
               ))}
             </tbody>

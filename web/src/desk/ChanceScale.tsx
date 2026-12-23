@@ -14,36 +14,31 @@ export function ChanceScale({ decision, cutoffs }: { decision: Decision; cutoffs
   const { chance } = decision;
   if (chance === null)
     return (
-      <p className="max-w-prose">
+      <p>
         The model did not answer in time, so simple rules decided. Rules give no chance, and they never stop a payment
         by themselves.
       </p>
     );
   const review = place(cutoffs.reviewFrom);
   const block = place(cutoffs.blockFrom);
-  const parts = [
-    { name: "Approved", from: 0, to: review, color: "bg-white-sheet" },
-    { name: "A person checks", from: review, to: block, color: "bg-yellow-sheet" },
-    { name: "Stopped", from: block, to: 100, color: "bg-pink-sheet" },
-  ];
   return (
     <div role="img" aria-label={`Chance of fraud: ${percent(chance)}. Payments are stopped from ${percent(cutoffs.blockFrom)}.`}>
-      <div className="relative h-5 border-2 border-ink">
-        {parts.map((part) => (
-          <div
-            key={part.name}
-            className={`absolute inset-y-0 ${part.color} ${part.from ? "border-l-2 border-ink" : ""}`}
-            style={{ left: `${part.from}%`, width: `${part.to - part.from}%` }}
-          />
-        ))}
+      <div className="relative flex h-5 border-2 border-ink">
+        <div style={{ width: `${review}%` }} />
+        <div className="hatched border-x-2 border-ink" style={{ width: `${block - review}%` }} />
+        <div className="grow bg-stop" />
         <div
-          className="absolute -inset-y-2.5 w-1.5 -translate-x-1/2 bg-carbon ring-2 ring-white-sheet"
+          className="absolute -inset-y-2.5 w-2 -translate-x-1/2 bg-ink ring-2 ring-paper"
           style={{ left: `${place(chance)}%` }}
         />
       </div>
-      <div className="relative mt-3 h-5 text-sm text-ink">
-        {MARKS.map((mark) => (
-          <span key={mark} className="number absolute -translate-x-1/2" style={{ left: `${place(mark)}%` }}>
+      <div className="relative mt-3 h-6 text-[0.9375rem]">
+        {MARKS.map((mark, index) => (
+          <span
+            key={mark}
+            className={`absolute -translate-x-1/2 ${index % 2 ? "max-sm:hidden" : ""}`}
+            style={{ left: `${place(mark)}%` }}
+          >
             {mark * 100}%
           </span>
         ))}

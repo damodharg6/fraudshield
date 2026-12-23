@@ -1,102 +1,606 @@
 @import "tailwindcss";
-@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/doto/wght.css";
+@import "@fontsource-variable/sometype-mono/wght.css";
+
+/* Doto has no ₹, so this one sign is drawn on the same grid of dots. See fonts/make-rupee.py. */
+@font-face {
+  font-family: "Rupee Dots";
+  src: url("./fonts/rupee-dots.woff2") format("woff2");
+  font-weight: 100 900;
+  unicode-range: U+20B9;
+}
 
 /*
- * Old card machines printed a payment on three sheets with blue carbon ink: white, yellow and pink.
- * Here the sheet is the decision: white is approved, yellow goes to a person, pink is stopped.
+ * One long till roll on a marigold shop counter. A card machine stands at the bottom of the screen with its slot on
+ * top, so the paper comes out of it when somebody scrolls. The printer has two inks: black, and red for "stopped".
  */
 @theme {
-  --font-sans: "Archivo Variable", system-ui, sans-serif;
-  --color-ink: #1b2560;
-  --color-faded: #4d5789;
-  --color-carbon: #2f43c9;
-  --color-counter: #dde2f0;
-  --color-line: #b4bddb;
-  --color-white-sheet: #ffffff;
-  --color-yellow-sheet: #ffe88a;
-  --color-pink-sheet: #ffc4d0;
-  --color-stop: #a30f3a;
-  /* Four lines in one chart. Checked for colour-blind readers. */
-  --color-line-1: #3f55dd;
-  --color-line-2: #d9480f;
-  --color-line-3: #0b8a6a;
-  --color-line-4: #8a4fb0;
+  --font-sans: "Sometype Mono Variable", ui-monospace, monospace;
+  --font-dots: "Rupee Dots", "Doto Variable", "Sometype Mono Variable", monospace;
+  --color-counter: #f5a800;
+  --color-tray: #dc9100;
+  --color-paper: #ffffff;
+  --color-ink: #241409;
+  --color-soft: #6b5238;
+  --color-rule: #cdbfae;
+  --color-stop: #c8102e;
+  --color-machine: #21160d;
+  --color-key: #3a2a1c;
+  --color-led: #ffb629;
+  /* The lines of the chart, next to black. Checked for colour-blind readers. */
+  --color-line-2: #c96a00;
+  --color-line-3: #008573;
+  --color-line-4: #9a7fd1;
+}
+
+:root {
+  --pad: 1.25rem;
+  --roll: calc(100vw - 1.25rem);
+  --teeth: 16px;
+}
+@media (min-width: 40rem) {
+  :root {
+    --pad: 2rem;
+    --roll: 34rem;
+  }
 }
 
 @layer base {
+  html {
+    /* Whatever gets the focus must not hide behind the machine. */
+    scroll-padding-block: 1rem calc(var(--machine-height, 5rem) + 1.5rem);
+  }
   body {
     background: var(--color-counter);
     color: var(--color-ink);
-    font-size: 1.0625rem;
+    font-size: 1rem;
+    font-weight: 470;
     line-height: 1.5;
+    overflow-x: clip;
+  }
+  strong,
+  b {
+    font-weight: 700;
   }
   h1,
-  h2,
-  h3 {
-    font-stretch: 116%;
-    font-weight: 720;
-    line-height: 1.12;
+  h2 {
+    font-family: var(--font-dots);
+    font-weight: 900;
+    line-height: 1.05;
     text-wrap: balance;
   }
+  h3 {
+    font-weight: 700;
+  }
   :focus-visible {
-    outline: 3px solid var(--color-carbon);
-    outline-offset: 2px;
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+}
+@media (min-width: 40rem) {
+  body {
+    font-size: 1.0625rem;
   }
 }
 
 @layer components {
-  .number {
-    font-variant-numeric: tabular-nums;
+  /* Sizes in steps of 10px keep every dot on whole pixels. */
+  .dots {
+    font-family: var(--font-dots);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
   }
+
+  .roll {
+    display: flow-root;
+    position: relative;
+    z-index: 1;
+    width: var(--roll);
+    margin-inline: auto;
+    padding-inline: var(--pad);
+    background: var(--color-paper);
+  }
+  /* The first payment ends right at the slot of the machine, on every screen that is high enough. */
+  .first-screen {
+    display: flex;
+    min-height: calc(100svh - 9.9rem);
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-top: 1.5rem;
+  }
+  /* The paper comes out of the machine line by line. */
+  @media (prefers-reduced-motion: no-preference) {
+    .prints {
+      animation: print 1.1s steps(28) backwards;
+    }
+  }
+
+  /* A row of teeth where the paper was torn off. */
+  .torn-top::before,
+  .torn-end::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    height: calc(var(--teeth) / 2);
+    background: var(--color-paper);
+  }
+  .torn-top::before {
+    bottom: calc(100% - 0.5px);
+    mask: conic-gradient(from 135deg at top, black 90deg, transparent 0) 50% / var(--teeth) 100%;
+  }
+  .torn-end::after {
+    top: calc(100% - 0.5px);
+    mask: conic-gradient(from -45deg at bottom, black 90deg, transparent 0) 50% / var(--teeth) 100%;
+  }
+
+  /* Small holes for tearing. The counter shows through them. */
+  .perforation {
+    height: 12px;
+    margin: 3.25rem calc(-1 * var(--pad));
+    border: 0;
+    background: radial-gradient(circle, var(--color-counter) 3.5px, transparent 4px) 50% / 16px 12px repeat-x;
+  }
+
+  /* A line of a receipt: name, dots, value. */
+  .line {
+    display: flex;
+    align-items: last baseline;
+    gap: 0.6ch;
+  }
+  .line > dt {
+    min-width: 0;
+  }
+  .line::before {
+    content: "";
+    order: 1;
+    flex: 1 1 1.5rem;
+    border-bottom: 2px dotted var(--color-soft);
+  }
+  .line > dd {
+    order: 2;
+    white-space: nowrap;
+    font-weight: 700;
+  }
+
+  /* A row of printed dots above a row of a table. */
+  .dotted {
+    background: radial-gradient(circle, var(--color-soft) 1px, transparent 1.4px) 0 0 / 5px 3px repeat-x;
+  }
+
+  /* A second, wider piece of paper that lies across the roll. */
+  .slip {
+    position: relative;
+    z-index: 2;
+    left: 50%;
+    width: min(var(--wide), 100vw - 1.25rem);
+    background: var(--color-paper);
+    padding: 1.25rem var(--pad) 1.5rem;
+    translate: calc(-50% + var(--side, 0) * clamp(0px, (100vw - 100%) / 2 - 1.5rem, var(--shift, 0px)));
+    filter: drop-shadow(0 0 1px rgb(84 48 0 / 0.7)) drop-shadow(0 4px 3px rgb(84 48 0 / 0.28));
+  }
+
+  .staple {
+    position: absolute;
+    width: 2.1rem;
+    height: 0.36rem;
+    border-radius: 2px;
+    background: linear-gradient(#cfc7bd, #7d7266);
+    box-shadow: 0 1.5px 0 rgb(60 36 0 / 0.45);
+  }
+
+  .link {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .link:hover {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    text-decoration: none;
+  }
+
   .button {
-    border-radius: 3px;
-    background: var(--color-carbon);
-    padding: 0.6rem 1.2rem;
-    color: white;
-    font-weight: 620;
+    display: inline-block;
+    border-radius: 4px;
+    background: var(--color-ink);
+    padding: 0.7rem 1.1rem;
+    color: var(--color-paper);
+    font-weight: 700;
+    text-align: center;
     cursor: pointer;
   }
   .button:hover {
-    background: var(--color-ink);
+    background: var(--color-soft);
   }
-  .button:disabled {
-    background: var(--color-line);
-    color: var(--color-ink);
+
+  .hatched {
+    background: repeating-linear-gradient(-45deg, var(--color-ink) 0 2px, var(--color-paper) 2px 6px);
+  }
+  /* A bar of printed blocks, ten at most. */
+  .blocks {
+    height: 0.75rem;
+    background: repeating-linear-gradient(90deg, var(--color-ink) 0 6px, transparent 6px 8px);
+  }
+
+  /* A line to write on. */
+  .written {
+    border-bottom: 2px dotted var(--color-soft);
+    padding: 0.35rem 0.25rem 0.15rem;
+  }
+
+  /* What a till prints white on black. */
+  .inverse {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    box-shadow:
+      -0.3ch 0 0 var(--color-ink),
+      0.3ch 0 0 var(--color-ink);
+  }
+
+  .stamp {
+    display: inline-block;
+    border: 3px solid currentColor;
+    border-radius: 5px;
+    outline: 1.5px solid currentColor;
+    outline-offset: 2px;
+    padding: 0.2rem 0.7rem;
+    background: rgb(255 255 255 / 0.86);
+    font-weight: 700;
+    line-height: 1.2;
+    rotate: -6deg;
+  }
+  .stamp-BLOCK {
+    color: var(--color-stop);
+  }
+  .stamp-REVIEW {
+    border-style: dashed;
+    outline-style: none;
+  }
+
+  /* Two stamps to choose from. */
+  .stamp-button {
+    border: 3px solid currentColor;
+    border-radius: 5px;
+    outline: 1.5px solid currentColor;
+    outline-offset: 2px;
+    padding: 0.6rem 0.5rem;
+    font-weight: 700;
+    line-height: 1.25;
+    cursor: pointer;
+  }
+  .stamp-button:hover {
+    background: #fff3d6;
+  }
+  .stamp-button:focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 4px;
+  }
+
+  /* The card machine. The back wall stands behind the paper and the front stands before it. */
+  .machine,
+  .machine-back {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    margin-inline: auto;
+    width: min(100vw, var(--machine-width, 46rem));
+  }
+  .machine {
+    z-index: 5;
+    background: var(--color-machine);
+    color: white;
+    padding: 0.9rem 0.75rem max(0.75rem, env(safe-area-inset-bottom));
+  }
+  /* The blade that cuts the paper. */
+  .machine::before {
+    content: "";
+    position: absolute;
+    inset: -5px 0 auto;
+    height: 6px;
+    background: #b9ab9a;
+    mask: conic-gradient(from 135deg at top, black 90deg, transparent 0) 50% / 8px 100%;
+  }
+  .machine-back {
+    z-index: 0;
+    height: calc(var(--machine-height, 5rem) + 14px);
+    border-radius: 14px 14px 0 0;
+    background: #120b05;
+  }
+  @media (min-width: 46rem) {
+    .machine {
+      padding-inline: 1.25rem;
+    }
+  }
+  .machine :focus-visible {
+    outline-color: white;
+  }
+
+  .led {
+    border-radius: 3px;
+    background: #0d0703;
+    padding: 0.45rem 0.8rem;
+    color: var(--color-led);
+    box-shadow: inset 0 0 0 1px #4b3722;
+  }
+
+  .key {
+    border-radius: 6px;
+    background: var(--color-key);
+    padding: 0.7rem 1rem;
+    color: white;
+    font-weight: 700;
+    text-align: center;
+    box-shadow: 0 3px 0 #0a0502;
+    cursor: pointer;
+  }
+  .key:hover {
+    background: #533d2a;
+  }
+  .key:active {
+    translate: 0 2px;
+    box-shadow: 0 1px 0 #0a0502;
+  }
+  .key:disabled {
+    background: var(--color-key);
+    color: #cbbcaa;
     cursor: default;
   }
-  .button-quiet {
+  .key-light {
+    background: white;
+    color: var(--color-ink);
+  }
+  .key-light:hover {
+    background: #f1e6d6;
+  }
+  .key-stop {
+    background: var(--color-stop);
+  }
+  .key-stop:hover {
+    background: #a50c25;
+  }
+}
+
+/* The review desk. */
+@layer components {
+  .desk {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: start;
+    gap: 0 0.5rem;
+    width: var(--roll);
+    margin-inline: auto;
+    padding-block: 1.25rem calc(var(--machine-height, 5rem) + 3.5rem);
+    --machine-width: 78rem;
+  }
+  .desk-name {
+    grid-column: 1 / -1;
+    margin-bottom: 1rem;
+  }
+  .receipt-place {
+    grid-column: 1 / -1;
+    margin-top: 1.75rem;
+    min-width: 0;
+  }
+
+  /* Small screens: three names in a row, and the open tray below them. */
+  .desk-side,
+  .tray {
+    display: contents;
+  }
+  .tray-name {
+    order: 0;
+    height: 100%;
+    background: var(--color-machine);
+    color: white;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+  }
+  .tray-name > button {
+    padding: 0.7rem 0.25rem;
+  }
+  .tray[data-shown="true"] .tray-name {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .tray-inside {
+    display: none;
+    order: 1;
+    grid-column: 1 / -1;
+    max-height: 60svh;
+    overflow-y: auto;
+    background: var(--color-tray);
+    padding: 0.5rem;
+  }
+  .tray[data-shown="true"] .tray-inside {
+    display: block;
+  }
+  .receipt-place {
+    order: 2;
+  }
+  .tray-receipt {
+    position: relative;
+    display: block;
+    width: 100%;
+    margin-bottom: 3px;
+    background: var(--color-paper);
+    padding: 0.45rem 0.7rem;
+    text-align: left;
+    cursor: pointer;
+  }
+  .tray-receipt:hover {
+    background: #fff3d6;
+  }
+  .tray-receipt[aria-current="true"] {
     background: transparent;
-    box-shadow: inset 0 0 0 2px var(--color-carbon);
-    color: var(--color-carbon);
+    box-shadow: inset 0 0 0 2px var(--color-ink);
   }
-  .button-quiet:hover {
-    background: var(--color-white-sheet);
+  .tray :focus-visible {
+    outline-offset: -3px;
   }
-  .link {
-    color: var(--color-carbon);
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 3px;
+
+  /* The answer is given, so the stub was torn off. */
+  .stub-torn {
+    margin-top: 1.9rem;
+    rotate: -0.8deg;
+    translate: 0.35rem 0;
+  }
+
+  /* What is on the machine. On a small screen it is folded away until somebody wants to pay. */
+  .machine {
+    color-scheme: dark;
+  }
+  .machine-keys {
+    display: none;
+    gap: 0.9rem;
+    max-height: calc(100svh - 7rem);
+    overflow-y: auto;
+    margin: 0.6rem -0.3rem 0;
+    padding: 0.3rem;
+    font-size: 1rem;
+  }
+  .machine[data-unfolded="true"] .machine-keys {
+    display: grid;
+  }
+  .ideas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .settings {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem 1rem;
+  }
+  .settings > :is(.card, .shop) {
+    grid-column: 1 / -1;
+  }
+  .settings :is(select, input) {
+    display: block;
+    width: 100%;
+    height: 2.6rem;
+    margin-top: 0.15rem;
+    accent-color: var(--color-led);
   }
   .field {
-    width: 100%;
-    border: 1.5px solid var(--color-faded);
-    border-radius: 3px;
-    background: var(--color-white-sheet);
-    padding: 0.5rem 0.65rem;
+    border: 1px solid #8a7258;
+    border-radius: 4px;
+    background: var(--color-key);
+    padding-inline: 0.5rem;
+    color: white;
   }
-  /* A sheet torn from the machine: small bites along the top edge. */
-  .sheet {
-    padding-top: 0.6rem;
-    mask: radial-gradient(circle at 8px 0, transparent 4px, black 4.6px) 0 0 / 16px 100%;
+  .key-pay {
+    background: var(--color-led);
+    color: var(--color-ink);
   }
-  .sheet-APPROVE {
-    background: var(--color-white-sheet);
+  .key-pay:hover {
+    background: #ffd27a;
   }
-  .sheet-REVIEW {
-    background: var(--color-yellow-sheet);
+
+  /* Wide screens: the receipt in the middle, trays at both sides, and all keys in view. */
+  @media (min-width: 64rem) {
+    .desk {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 34rem) minmax(0, 1fr);
+      gap: 0 clamp(1.25rem, 3vw, 3.5rem);
+      width: 100%;
+      max-width: 92rem;
+      padding-inline: clamp(1rem, 2.5vw, 2.5rem);
+    }
+    .desk-side {
+      display: flex;
+      position: sticky;
+      top: 1.25rem;
+      height: calc(100svh - var(--machine-height, 9rem) - 3.4rem);
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .desk-name {
+      margin: 0;
+    }
+    .receipt-place {
+      grid-row: 1;
+      grid-column: 2;
+      margin-top: 0.75rem;
+    }
+    /* The front of a tray hides the lower receipts, so its name is at the bottom. */
+    .tray {
+      display: flex;
+      min-height: 0;
+      flex: 1;
+      flex-direction: column-reverse;
+    }
+    .tray-name {
+      height: auto;
+      border-radius: 0 0 8px 8px;
+      padding: 0.6rem 0.9rem;
+      text-align: left;
+    }
+    .tray-inside {
+      display: block;
+      min-height: 0;
+      max-height: none;
+      flex: 1;
+      box-shadow: inset 0 5px 0 rgb(84 48 0 / 0.35);
+      padding-top: 0.9rem;
+    }
+    .machine {
+      padding-block: 1rem;
+    }
+    .machine-keys {
+      display: grid;
+      grid-template: "amount ideas pay" auto "amount settings pay" auto / 13rem 1fr 7rem;
+      gap: 0.7rem 1.1rem;
+      max-height: none;
+      overflow: visible;
+      margin: 0;
+      padding: 0;
+    }
+    .amount {
+      display: flex;
+      grid-area: amount;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .ideas {
+      grid-area: ideas;
+    }
+    .settings {
+      grid-area: settings;
+      grid-template-columns: 1.85fr 1.35fr 1fr 1fr;
+      font-size: 0.9375rem;
+    }
+    .settings > :is(.card, .shop) {
+      grid-column: auto;
+    }
+    .key-pay {
+      grid-area: pay;
+    }
   }
-  .sheet-BLOCK {
-    background: var(--color-pink-sheet);
+}
+
+/* On a very low screen, such as a phone on its side, the machine does not stay in the way. */
+@media (max-height: 34rem) {
+  .machine {
+    position: relative;
+  }
+  .machine-back {
+    display: none;
+  }
+  html {
+    scroll-padding-bottom: 1rem;
+  }
+}
+
+@keyframes print {
+  from {
+    transform: translateY(100vh);
   }
 }

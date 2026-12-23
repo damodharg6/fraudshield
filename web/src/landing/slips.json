@@ -1,29 +1,82 @@
-[
-  {
-    "paymentId": "b4412c2e1b2634198682f60f8c73b45f",
-    "paidAt": "2025-12-13T02:32:21.000Z",
-    "amountPaise": 2746170,
-    "category": "grocery_pos",
-    "outcome": "BLOCK",
-    "chance": 0.9993,
-    "why": "Three times this card's usual payment, in the middle of the night. Its groceries normally cost about ₹8,150."
-  },
-  {
+{
+  "game": [
+    {
+      "paymentId": "54121dce1813ded0f172c5de5dde8fab",
+      "paidAt": "2025-12-09T11:34:53.000Z",
+      "amountPaise": 2875500,
+      "category": "food_dining",
+      "homeKm": 67,
+      "usualPaise": 878195,
+      "usualHerePaise": 607320,
+      "outcome": "APPROVE",
+      "chance": 0.0002,
+      "wasFraud": false,
+      "why": "Three times this card's usual payment, but it is a restaurant bill in the daytime."
+    },
+    {
+      "paymentId": "aa1acdd063a4bd464e7d9cd202a3ef80",
+      "paidAt": "2025-12-18T22:14:19.000Z",
+      "amountPaise": 76050,
+      "category": "gas_transport",
+      "homeKm": 97,
+      "usualPaise": 832963,
+      "usualHerePaise": 633600,
+      "outcome": "BLOCK",
+      "chance": 0.9962,
+      "wasFraud": true,
+      "why": "Far below this card's usual payment. The amount and the kind of shop were the strongest reasons."
+    },
+    {
+      "paymentId": "6434bd91204ad482a159d186837a68a5",
+      "paidAt": "2025-11-17T13:23:20.000Z",
+      "amountPaise": 6762420,
+      "category": "misc_net",
+      "homeKm": 74,
+      "usualPaise": 606688,
+      "usualHerePaise": 228330,
+      "outcome": "APPROVE",
+      "chance": 0.0062,
+      "wasFraud": true,
+      "why": "Eleven times the usual payment, early in the afternoon. The model gave it a low chance of fraud, and it was wrong."
+    },
+    {
+      "paymentId": "cdd697cac4be65b0866a6c4d9a674737",
+      "paidAt": "2025-12-21T23:39:22.000Z",
+      "amountPaise": 126630,
+      "category": "personal_care",
+      "homeKm": 34,
+      "usualPaise": 701267,
+      "usualHerePaise": 499530,
+      "outcome": "REVIEW",
+      "chance": 0.1328,
+      "wasFraud": false,
+      "why": "A small amount late in the evening, after ₹49,531.50 in the 24 hours before. The model is not sure, so a person looks."
+    },
+    {
+      "paymentId": "b4412c2e1b2634198682f60f8c73b45f",
+      "paidAt": "2025-12-13T02:32:21.000Z",
+      "amountPaise": 2746170,
+      "category": "grocery_pos",
+      "homeKm": 114,
+      "usualPaise": 908098,
+      "usualHerePaise": 815040,
+      "outcome": "BLOCK",
+      "chance": 0.9993,
+      "wasFraud": true,
+      "why": "The same card as the first payment and about the same amount, but groceries in the middle of the night. Its groceries normally cost about ₹8,150."
+    }
+  ],
+  "doubtful": {
     "paymentId": "07d4bbc73f295be25b2c1a598d5e07f6",
     "paidAt": "2025-11-26T18:24:23.000Z",
     "amountPaise": 9812880,
     "category": "shopping_net",
+    "homeKm": 32,
+    "usualPaise": 1067387,
+    "usualHerePaise": 1098315,
     "outcome": "REVIEW",
-    "chance": 0.121,
-    "why": "Nine times the usual payment of another card, but early in the evening. The model is not sure, so a person looks."
-  },
-  {
-    "paymentId": "54121dce1813ded0f172c5de5dde8fab",
-    "paidAt": "2025-12-09T11:34:53.000Z",
-    "amountPaise": 2875500,
-    "category": "food_dining",
-    "outcome": "APPROVE",
-    "chance": 0.0002,
-    "why": "The same card as the stopped payment, and about the same amount. But this one is a restaurant bill in the daytime."
+    "chance": 0.1209,
+    "wasFraud": true,
+    "why": "Nine times the usual payment of this card, but early in the evening. The model is not sure, so a person looks."
   }
-]
+}

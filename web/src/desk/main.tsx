@@ -18,29 +18,37 @@ function Page() {
     opening.then(setSystem, (error: Error) => setProblem(error.message));
   }, []);
 
+  const name = (
+    <header className="desk-name">
+      <h1 className="text-[2.5rem]">Review desk</h1>
+      <p className="mt-1">
+        {isPublicSite
+          ? "FraudShield, practice version: the real model runs in your browser, on simulated payments. "
+          : "FraudShield, live version, connected to the services on this computer. "}
+        <a className="link" href="index.html">
+          About the project
+        </a>
+      </p>
+    </header>
+  );
   return (
-    <>
-      <header className="mx-auto flex max-w-[88rem] flex-wrap items-baseline justify-between gap-x-8 gap-y-1 px-4 py-6 sm:px-8">
-        <h1 className="text-3xl">FraudShield review desk</h1>
-        <p>
-          {isPublicSite
-            ? "Practice version: the real model runs in your browser, on simulated payments. "
-            : "Live version, connected to the services on this computer. "}
-          <a className="link" href="index.html">
-            About the project
-          </a>
-        </p>
-      </header>
-      <main>
-        {system ? (
-          <Desk system={system} />
-        ) : (
-          <p role="status" className="px-4 sm:px-8">
-            {problem ? `The desk could not start. ${problem}. Reload the page to try again.` : "Loading the model, about 1 MB…"}
-          </p>
-        )}
-      </main>
-    </>
+    <main className="desk">
+      {system ? (
+        <Desk system={system}>{name}</Desk>
+      ) : (
+        <>
+          {name}
+          <div aria-hidden="true" className="machine-back" />
+          <div className="machine">
+            <p role="status" className="led text-lg">
+              {problem
+                ? `The desk could not start. ${problem}. Reload the page to try again.`
+                : "Loading the model, about 1 MB…"}
+            </p>
+          </div>
+        </>
+      )}
+    </main>
   );
 }
 

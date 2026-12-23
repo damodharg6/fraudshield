@@ -1,144 +1,171 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { categoryName, money, OUTCOME, percent as chanceOf, when } from "../desk/words";
 import { DESIGN_NOTES, PAPER, PROFILE, REPOSITORY, RESULTS } from "../links";
+import { Heading, Line, Perforation, Slip, Staple } from "../paper";
+import { CardMachine } from "./CardMachine";
 import { Curves } from "./Curves";
+import { Game } from "./Game";
+import { type Choice, DOUBTFUL } from "./score";
 import { LoadResults } from "./LoadResults";
 import results from "./results.json";
-import { Slips } from "./Slips";
 import { Workflow } from "./Workflow";
 
 const { scores, thefts, outcomes, data, load } = results;
 const percent = (value: number, digits = 0) => `${(value * 100).toFixed(digits)}%`;
 
+/** The whole page is one receipt. It starts with a game and ends torn off, with the commands to run the system. */
 export function Landing() {
+  const [choices, setChoices] = useState<Choice[]>([]);
+  const game = useRef<HTMLDivElement>(null);
+  const machine = useRef<HTMLElement>(null);
   return (
-    <div className="mx-auto max-w-[78rem] px-5 sm:px-10">
-      <header className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-6">
-        <p className="text-xl font-bold [font-stretch:116%]">FraudShield</p>
-        <nav aria-label="Main" className="flex gap-6">
-          <a className="link" href={RESULTS}>
-            Results
-          </a>
-          <a className="link" href={PAPER}>
-            Paper
-          </a>
-          <a className="link" href={REPOSITORY}>
-            Code on GitHub
-          </a>
-        </nav>
-      </header>
-      <main className="space-y-24 pb-24 sm:space-y-32">
-        <Hero />
+    <main className="pb-[calc(var(--machine-height,5rem)+4rem)]">
+      <div className="first-screen">
+      <div ref={game} className="roll torn-top prints pt-3 pb-5">
+        <h1 className="text-[3.125rem] tracking-[-1px] max-[23rem]:text-[2.5rem] sm:text-[4.375rem]">FraudShield</h1>
+        <p className="mt-2 sm:text-lg">
+          It checks each card payment while it happens, and approves it, stops it or asks a person.
+        </p>
+        <p className="mt-2 font-bold sm:text-lg">Can you spot the stolen cards? Five payments, two keys.</p>
+        <Game choices={choices} machine={machine} />
+      </div>
+      </div>
+      <CardMachine
+        frame={machine}
+        game={game}
+        choices={choices}
+        onChoose={(choice) => setChoices((before) => [...before, choice])}
+      />
+      <div className="roll torn-end prints pb-10">
+        <Perforation />
+        <WhatItDoes />
         <Film />
         <Why />
+        <Perforation />
+        <WhoItHelps />
+        <Perforation />
         <Path />
+        <Slip wide="72rem" className="my-14">
+          <Workflow />
+        </Slip>
         <Models />
+        <Perforation />
         <LoadResults />
+        <Perforation />
         <Different />
+        <Perforation />
         <Limits />
+        <Perforation />
         <RunIt />
-      </main>
-      <footer className="border-t-2 border-ink py-8">
-        <p>
-          A portfolio project by{" "}
-          <a className="link" href={PROFILE}>
-            Damodhar
-          </a>
-          . All cards, people and payments are simulated.
-        </p>
-      </footer>
-    </div>
+      </div>
+    </main>
   );
 }
 
-function Hero() {
+function WhatItDoes() {
   return (
-    <section className="grid items-center gap-12 pt-6 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pt-12">
-      <div>
-        <h1 className="text-[2.6rem] leading-[1.05] sm:text-6xl">Stops stolen cards while the payment is happening</h1>
-        <p className="mt-6 max-w-xl text-xl">
-          FraudShield reads a card's last 50 payments and gives the new one a chance of fraud. Then it approves the
-          payment, stops it, or asks a person. It always says why.
-        </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <a className="button text-lg" href="desk.html">
-            Open the review desk
-          </a>
-          <a className="button button-quiet text-lg" href="#film">
-            Watch the 1-minute demo
-          </a>
-        </div>
-        <p className="mt-4 max-w-md">Nothing to install. The real model runs in your browser, on simulated payments.</p>
-      </div>
-      <Slips />
+    <section>
+      <Heading>What it does</Heading>
+      <p>
+        FraudShield reads a card's last 50 payments and gives the new one a chance of fraud. Then it approves the
+        payment, stops it, or asks a person. It always says why.
+      </p>
+      <a className="button mt-6 w-full text-lg" href="desk.html">
+        Make your own payment at the review desk
+      </a>
+      <p className="mt-4">Nothing to install. The real model runs in your browser, on simulated payments.</p>
     </section>
   );
 }
 
 function Film() {
   return (
-    <section id="film" className="scroll-mt-6">
-      <h2 className="text-4xl">See it in one minute</h2>
-      <p className="mt-3 max-w-2xl">
-        A normal payment, a stolen card at night, and a doubtful payment that a person answers. No sound, with captions.
-      </p>
-      <video
-        className="mt-6 aspect-video w-full bg-ink"
-        controls
-        muted
-        playsInline
-        preload="none"
-        poster="film/poster.jpg?v=rupees"
-        aria-label="A one-minute film of the review desk"
-      >
-        <source src="film/demo.mp4?v=rupees" type="video/mp4" />
-        <a href="film/demo.mp4?v=rupees">Download the film</a>
-      </video>
-    </section>
+    <Slip wide="58rem" side={1} className="my-14">
+      <section id="film">
+        <Heading>See it in one minute</Heading>
+        <p className="-mt-2 mb-5">
+          A normal payment, a stolen card at night, and a doubtful payment that a person answers. No sound, with
+          captions.
+        </p>
+        <video
+          className="aspect-video w-full bg-ink"
+          controls
+          muted
+          playsInline
+          preload="none"
+          poster="film/poster.jpg?v=roll"
+          aria-label="A one-minute film of the review desk"
+        >
+          <source src="film/demo.mp4?v=roll" type="video/mp4" />
+          <a href="film/demo.mp4?v=roll">Download the film</a>
+        </video>
+      </section>
+    </Slip>
   );
 }
 
 function Why() {
   return (
-    <section className="grid gap-12 lg:grid-cols-2 lg:gap-16">
-      <div>
-        <h2 className="text-4xl">Why it was built</h2>
-        <div className="mt-5 space-y-4 text-lg">
-          <p>
-            A shop cannot wait, so somebody has to say yes or no at once. Stop too little, and stolen cards get used.
-            Stop too much, and honest people stand at the till with a card that does not work.
-          </p>
-          <p>
-            Simple rules, such as “ask when a large amount is spent at night”, find {percent(scores.rules.recall)} of
-            the fraud. But they also bother {scores.rules.false_alarms_per_1000.toFixed(0)} of every 1,000 honest
-            payments. On the same payments, FraudShield finds {percent(scores.mix.recall)} and wrongly stops fewer than
-            1 in 1,000.
-          </p>
-        </div>
-      </div>
-      <div>
-        <h2 className="text-4xl">Who it helps</h2>
-        <dl className="mt-5 space-y-5 text-lg">
-          <div>
-            <dt className="font-bold">Card owners</dt>
-            <dd>
-              Thefts end early: {percent(thefts.mix.stopped_by_payment_1)} at the first stolen payment and{" "}
-              {percent(thefts.mix.stopped_by_payment_2)} by the second.
-            </dd>
-          </div>
-          <div>
-            <dt className="font-bold">People who check payments</dt>
-            <dd>
-              They see only the doubtful ones, about {outcomes.reviews_per_1000_payments.toFixed(0)} in 1,000, with the
-              reasons and the card's history next to them.
-            </dd>
-          </div>
-          <div>
-            <dt className="font-bold">Teams that build payment systems</dt>
-            <dd>A complete, tested example of a system that must not lose, repeat or hold up a decision.</dd>
-          </div>
-        </dl>
-      </div>
+    <section>
+      <Heading>Why it was built</Heading>
+      <p>
+        A shop cannot wait, so somebody has to say yes or no at once. Stop too little, and stolen cards get used. Stop
+        too much, and honest people stand at the till with a card that does not work.
+      </p>
+      <h3 className="mt-6">Simple rules, such as “ask when a large amount is spent at night”</h3>
+      <dl>
+        <Line name="Fraud found">{percent(scores.rules.recall)}</Line>
+        <Line name="Honest payments bothered, per 1,000">{scores.rules.false_alarms_per_1000.toFixed(0)}</Line>
+      </dl>
+      <h3 className="mt-5">FraudShield, on the same payments</h3>
+      <dl>
+        <Line name="Fraud found">{percent(scores.mix.recall)}</Line>
+        <Line name="Honest payments stopped, per 1,000">{scores.mix.false_alarms_per_1000.toFixed(1)}</Line>
+      </dl>
     </section>
+  );
+}
+
+function WhoItHelps() {
+  return (
+    <section>
+      <Heading>Who it helps</Heading>
+      <h3>Card owners</h3>
+      <p>Thefts end early.</p>
+      <dl>
+        <Line name="Ended at the first stolen payment">{percent(thefts.mix.stopped_by_payment_1)}</Line>
+        <Line name="Ended by the second">{percent(thefts.mix.stopped_by_payment_2)}</Line>
+      </dl>
+      <h3 className="mt-6">People who check payments</h3>
+      <p>They see only the doubtful ones, with the reasons and the card's history next to them.</p>
+      <dl>
+        <Line name="To check, per 1,000 payments">about {outcomes.reviews_per_1000_payments.toFixed(0)}</Line>
+      </dl>
+      <Doubtful />
+      <h3 className="mt-6">Teams that build payment systems</h3>
+      <p>A complete, tested example of a system that must not lose, repeat or hold up a decision.</p>
+    </section>
+  );
+}
+
+/** One real doubtful payment, stapled to the roll. On a wide screen it hangs beside it. */
+function Doubtful() {
+  return (
+    <aside
+      aria-label="An example of a doubtful payment"
+      className="slip mt-6 mb-8 w-full! rotate-[1.2deg] translate-x-0! text-base [left:0] min-[72rem]:absolute! min-[72rem]:[left:calc(100%-1.5rem)] min-[72rem]:-mt-24! min-[72rem]:w-[19rem]!"
+    >
+      <Staple className="top-3 left-3 -rotate-12" />
+      <p className="mt-3 font-bold">{OUTCOME[DOUBTFUL.outcome]}</p>
+      <p className="dots text-[2.5rem]">{money(DOUBTFUL.amountPaise)}</p>
+      <p>
+        {categoryName(DOUBTFUL.category)}, {when(DOUBTFUL.paidAt)}
+      </p>
+      <dl className="mt-2">
+        <Line name="Chance of fraud">{chanceOf(DOUBTFUL.chance)}</Line>
+      </dl>
+      <p className="mt-2">{DOUBTFUL.why}</p>
+    </aside>
   );
 }
 
@@ -178,35 +205,27 @@ const STEPS = [
 function Path() {
   return (
     <section>
-      <h2 className="text-4xl">The path of one payment</h2>
-      <p className="mt-3 max-w-2xl text-lg">
+      <Heading>The path of one payment</Heading>
+      <p>
         Each step has a plan for the day it breaks. Automatic tests check every one of these plans.
       </p>
-      <div className="sheet sheet-APPROVE mt-8 px-5 pb-4 sm:px-8">
-        <div aria-hidden="true" className="hidden gap-8 py-3 font-bold md:grid md:grid-cols-[10rem_1fr_1fr]">
-          <span />
-          <span>What happens</span>
-          <span>When something goes wrong</span>
-        </div>
-        <ol>
-          {STEPS.map((step, index) => (
-            <li
-              key={step.name}
-              className="grid gap-x-8 gap-y-2 border-t-2 border-ink py-5 first:border-t-0 md:grid-cols-[10rem_1fr_1fr] md:first:border-t-2"
-            >
-              <h3 className="text-2xl">
-                <span className="number">{index + 1}</span> {step.name}
-              </h3>
+      <ol className="mt-6 space-y-6">
+        {STEPS.map((step, index) => (
+          <li key={step.name} className="grid grid-cols-[3ch_1fr]">
+            <span aria-hidden="true" className="dots text-[1.875rem]">
+              {index + 1}
+            </span>
+            <div>
+              <h3 className="text-lg">{step.name}</h3>
               <p>{step.what}</p>
-              <p className="border-l-4 border-carbon pl-3 md:border-l-0 md:pl-0">
-                <span className="font-semibold md:hidden">When something goes wrong: </span>
-                {step.breaks}
+              <p className="mt-1.5">
+                <strong>If it goes wrong:</strong> {step.breaks}
               </p>
-            </li>
-          ))}
-        </ol>
-      </div>
-      <p className="mt-5">
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-7">
         Java 25, Spring Boot, Kafka, Redis, PostgreSQL, Python, PyTorch and React. The{" "}
         <a className="link" href={DESIGN_NOTES}>
           design notes
@@ -228,107 +247,105 @@ const ROWS = [
 function Models() {
   return (
     <section>
-      <h2 className="text-4xl">Two models, one answer</h2>
-      <div className="mt-5 grid gap-x-16 gap-y-4 text-lg lg:grid-cols-2">
-        <p>
-          <strong>The transformer reads the order.</strong> It takes the last 50 payments and the new one like words in
-          a sentence, and learns which “sentences” end in fraud. It is small, with 105,249 weights, so it answers
-          quickly.
-        </p>
-        <p>
-          <strong>LightGBM reads the facts.</strong> It looks at 14 numbers about this one payment: how large, how far
-          from home, how unusual for this card. Its answer can be explained, so the reasons on the slip come from it.
-        </p>
-      </div>
-      <div className="sheet sheet-APPROVE mt-8 grid gap-x-12 gap-y-8 px-5 pb-8 sm:px-8 lg:grid-cols-[1.25fr_1fr]">
-        <div className="pt-5">
-          <Curves />
-        </div>
-        <div className="pt-5">
-          <h3 className="text-xl">On three months the models never saw</h3>
-          <table className="number mt-4 w-full text-left">
-            <thead>
-              <tr className="align-bottom text-sm">
-                <th scope="col" className="pb-2">
-                  Model
-                </th>
-                <th scope="col" className="pb-2 pl-3 text-right">
-                  Fraud found
-                </th>
-                <th scope="col" className="pb-2 pl-3 text-right">
-                  Honest payments stopped, per 1,000
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {ROWS.map(({ name, score }) => (
-                <tr key={name} className="border-t border-line last:font-bold">
-                  <th scope="row" className="py-2.5 font-[inherit]">
-                    {name}
-                  </th>
-                  <td className="py-2.5 pl-3 text-right">{percent(score.recall)}</td>
-                  <td className="py-2.5 pl-3 text-right">{score.false_alarms_per_1000.toFixed(1)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="mt-5">
-            {data.test.payments.toLocaleString("en-US")} payments, {data.test.fraud.toLocaleString("en-US")} of them
-            fraud. The models learned from earlier months only.{" "}
-            <a className="link" href={RESULTS}>
-              All results
-            </a>
-          </p>
-        </div>
-      </div>
+      <Heading>Two models, one answer</Heading>
+      <p>
+        <strong>The transformer reads the order.</strong> It takes the last 50 payments and the new one like words in a
+        sentence, and learns which “sentences” end in fraud. It is small, with 105,249 weights, so it answers quickly.
+      </p>
+      <p className="mt-4">
+        <strong>LightGBM reads the facts.</strong> It looks at 14 numbers about this one payment: how large, how far
+        from home, how unusual for this card. Its answer can be explained, so the reasons on the receipt come from it.
+      </p>
+      <Slip wide="50rem" side={-1} isStapled className="my-12">
+        <Curves />
+      </Slip>
+      <h3 className="text-lg">On three months the models never saw</h3>
+      <table className="mt-2 w-full text-left">
+        <thead>
+          <tr className="align-bottom leading-tight">
+            <th scope="col" className="pb-2">
+              Model
+            </th>
+            <th scope="col" className="pb-2 pl-2 text-right">
+              Fraud found
+            </th>
+            <th scope="col" className="w-[12ch] pb-2 pl-2 text-right">
+              Honest stopped, per 1,000
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {ROWS.map(({ name, score }) => (
+            <tr
+              key={name}
+              className="dotted last:border-t-4 last:bg-none last:border-double last:border-ink last:font-bold"
+            >
+              <th scope="row" className="py-1.5 font-[inherit]">
+                {name}
+              </th>
+              <td className="py-1.5 pl-2 text-right">{percent(score.recall)}</td>
+              <td className="py-1.5 pl-2 text-right">{score.false_alarms_per_1000.toFixed(1)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <dl className="mt-5">
+        <Line name="Payments counted">{data.test.payments.toLocaleString("en-US")}</Line>
+        <Line name="Fraud among them">{data.test.fraud.toLocaleString("en-US")}</Line>
+      </dl>
+      <p className="mt-3">
+        The models learned from earlier months only.{" "}
+        <a className="link" href={RESULTS}>
+          All results
+        </a>
+      </p>
     </section>
   );
 }
 
 function Different() {
   const { runs, accepted, lost } = load.all_runs;
+  const items = [
+    {
+      name: "Its bad days were measured",
+      text:
+        `Many fraud projects stop at the score of the model. Here four parts were killed while payments kept coming, ` +
+        `in ${runs} separate runs. Of ${accepted.toLocaleString("en-US")} accepted payments, ${lost || "none"} were lost.`,
+    },
+    {
+      name: "Without the model, nobody is blocked",
+      text:
+        `The backup rules may only ask a person. If they could block, they would refuse ` +
+        `${scores.rules.false_alarms_per_1000.toFixed(0)} of every 1,000 honest payments. The model refuses fewer than one.`,
+    },
+    {
+      name: "The same answer everywhere",
+      text:
+        "The 14 facts are worked out in Python, in Java and on this website, and tests compare all three. The chance " +
+        "from the live model differs from training by less than 0.000001.",
+    },
+    {
+      name: "The simulator was repaired first",
+      text:
+        "In the public simulator, honest payments from October to December came from only three kinds of shop. A model " +
+        "would learn the calendar and not fraud. This and two other faults were found and fixed.",
+    },
+  ];
   return (
     <section>
-      <h2 className="text-4xl">What is different here</h2>
-      <dl className="mt-6 grid max-w-5xl gap-x-16 gap-y-8 text-lg md:grid-cols-2">
-        <div>
-          <dt className="text-xl font-bold">Its bad days were measured</dt>
-          <dd className="mt-1">
-            Many fraud projects stop at the score of the model. Here four parts were killed while payments kept coming,
-            in {runs} separate runs. Of {accepted.toLocaleString("en-US")} accepted payments, {lost || "none"} were lost.
-          </dd>
-        </div>
-        <div>
-          <dt className="text-xl font-bold">Without the model, nobody is blocked</dt>
-          <dd className="mt-1">
-            The backup rules may only ask a person. If they could block, they would refuse{" "}
-            {scores.rules.false_alarms_per_1000.toFixed(0)} of every 1,000 honest payments. The model refuses fewer than
-            one.
-          </dd>
-        </div>
-        <div>
-          <dt className="text-xl font-bold">The same answer everywhere</dt>
-          <dd className="mt-1">
-            The 14 facts are worked out in Python, in Java and on this website, and tests compare all three. The chance
-            from the live model differs from training by less than 0.000001.
-          </dd>
-        </div>
-        <div>
-          <dt className="text-xl font-bold">The simulator was repaired first</dt>
-          <dd className="mt-1">
-            In the public simulator, honest payments from October to December came from only three kinds of shop. A model
-            would learn the calendar and not fraud. This and two other faults were found and fixed.
-          </dd>
-        </div>
+      <Heading>What is different here</Heading>
+      <dl className="space-y-5">
+        {items.map(({ name, text }) => (
+          <div key={name}>
+            <dt className="font-bold">{name}</dt>
+            <dd>{text}</dd>
+          </div>
+        ))}
       </dl>
-      <p className="mt-8 max-w-3xl text-lg">
+      <p className="mt-6">
         Each building block is well known. Our paper compares FraudShield with five published ones, and none of the five
         reports what happens when a part is killed.
       </p>
-      <a className="button mt-5 inline-block" href={PAPER}>
-        Read the paper (PDF)
-      </a>
-      <p className="mt-3">Written in the IEEE format. It has not been reviewed or published by a journal.</p>
     </section>
   );
 }
@@ -336,8 +353,8 @@ function Different() {
 function Limits() {
   return (
     <section>
-      <h2 className="text-4xl">What it cannot do</h2>
-      <ul className="mt-5 grid max-w-5xl gap-x-16 gap-y-5 text-lg md:grid-cols-2">
+      <Heading>What it cannot do</Heading>
+      <ul className="space-y-4">
         <li>
           The payments are simulated, with American spending habits and every dollar turned into ₹90. Real thieves also
           change what they do, so real fraud is harder to find.
@@ -377,39 +394,55 @@ function RunIt() {
 
   return (
     <section>
-      <h2 className="text-4xl">Run the whole system</h2>
-      <p className="mt-3 max-w-2xl text-lg">
-        The desk on this site has only the model. On your own computer you get everything in this drawing. The numbers
-        are the six steps from “The path of one payment”.
+      <Heading>Run the whole system</Heading>
+      <p>
+        The desk on this site has only the model. On your own computer you get everything in the drawing above, whose
+        numbers are the six steps from “The path of one payment”.
       </p>
-      <div className="mt-10">
-        <Workflow />
-      </div>
-      <div className="sheet sheet-APPROVE mt-12 px-5 pb-6 sm:px-8">
-        <dl>
-          {COMMANDS.map(({ type, does }) => (
-            <div key={type} className="grid gap-x-8 border-b border-line py-4 lg:grid-cols-[1.2fr_1fr]">
-              <dt className="min-w-0 text-lg font-semibold [overflow-wrap:anywhere]">{type}</dt>
-              <dd>{does}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mt-4">
-          Then open the review desk at <strong className="break-words">http://127.0.0.1:8022</strong>. You need Docker,
-          Python 3 and make.
-        </p>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <button type="button" className="button" onClick={() => void copy()}>
-            {message ?? "Copy the commands"}
-          </button>
-          <span role="status" className="sr-only">
-            {message}
-          </span>
-          <a className="button button-quiet" href="desk.html">
-            Open the review desk here instead
+      <dl className="mt-6 space-y-3">
+        {COMMANDS.map(({ type, does }) => (
+          <div key={type}>
+            <dt className="font-bold [overflow-wrap:anywhere]">{type}</dt>
+            <dd>{does}</dd>
+          </div>
+        ))}
+      </dl>
+      <button type="button" className="button mt-6 w-full" onClick={() => void copy()}>
+        {message ?? "Copy the commands"}
+      </button>
+      <span role="status" className="sr-only">
+        {message}
+      </span>
+      <p className="mt-4">
+        Then open the review desk at <strong className="break-words">http://127.0.0.1:8022</strong>. You need Docker,
+        Python 3 and make.
+      </p>
+      <Perforation />
+      <dl>
+        <Line name="The code">
+          <a className="link" href={REPOSITORY}>
+            GitHub
           </a>
-        </div>
-      </div>
+        </Line>
+        <Line name="The paper">
+          <a className="link" href={PAPER}>
+            Read it (PDF)
+          </a>
+        </Line>
+        <Line name="The review desk">
+          <a className="link" href="desk.html">
+            Open it here
+          </a>
+        </Line>
+      </dl>
+      <p className="mt-4">The paper is written in the IEEE format. It has not been reviewed or published by a journal.</p>
+      <footer className="mt-4">
+        A portfolio project by{" "}
+        <a className="link" href={PROFILE}>
+          Damodhar
+        </a>
+        . All cards, people and payments are simulated.
+      </footer>
     </section>
   );
 }
