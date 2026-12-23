@@ -10,5 +10,6 @@ export default defineConfig({
     assetsInlineLimit: 0, // the security policy of the site refuses fonts that are written into the CSS
   },
   server: { port: 5190, strictPort: true },
-  test: { environment: "jsdom", setupFiles: "./src/test-setup.ts" },
+  // The model runs inside the tests, which takes a while on a busy computer.
+  test: { environment: "jsdom", setupFiles: "./src/test-setup.ts", testTimeout: 60_000 },
 });

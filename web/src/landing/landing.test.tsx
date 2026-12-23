@@ -72,7 +72,9 @@ test("the game works with the keyboard and prints an honest result", async () =>
   await user.tab();
   while (document.activeElement !== screen.getByRole("button", { name: LET })) await user.tab();
   await user.keyboard("{Enter}"); // honest: right
-  expect(screen.getByRole("region", { name: "Payment 1 of 5" }).textContent).toContain("Let through");
+  // The stamp has a line of its own after the last amount, so it cannot cover one.
+  const first = screen.getByRole("region", { name: "Payment 1 of 5" }).textContent!;
+  expect(first.endsWith(`${money(GAME[0]!.usualHerePaise)}Your answerLet through`)).toBe(true);
   expect(screen.getByRole("region", { name: "Payment 2 of 5" })).toBeTruthy();
   expect(screen.getAllByRole("status")[0]!.textContent).toContain("Payment 2 of 5: ₹760.50");
   await user.keyboard("{Enter}"); // stolen: wrong

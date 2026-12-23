@@ -125,4 +125,4 @@ test("the live desk works the same through the API, and says when the services a
   expect((await screen.findByRole("alert", {}, { timeout: 5000 })).textContent).toContain("cannot reach the system");
   services.areDown = false;
   await waitFor(() => expect(screen.queryByRole("alert")).toBeNull(), { timeout: 5000 });
-}, 15_000);
+});

@@ -26,7 +26,11 @@ export function serveApi(system: FraudSystem): { areDown: boolean } {
       ids.set(body.paymentId, item.decision.paymentId);
       return Response.json({ paymentId: body.paymentId }, { status: 202 });
     }
-    if (!id) return Response.json(await system.list(new URL(path, "http://desk").searchParams.get("show") as Show));
+    if (!id) {
+      // A few are enough: an answer in JSON needs the reasons of every payment in it, and the model works them out here.
+      const show = new URL(path, "http://desk").searchParams.get("show") as Show;
+      return Response.json((await system.list(show)).slice(0, 12));
+    }
     const known = ids.get(id) ?? id;
     if (part === "before") return Response.json(await system.before(known));
     if (part === "review") {

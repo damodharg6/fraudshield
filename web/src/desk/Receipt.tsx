@@ -100,7 +100,7 @@ function Stub({ item, system, onReviewed }: { item: Item; system: FraudSystem; o
     <div className={`roll torn-end stub w-full! pb-5 ${review ? "stub-torn torn-top" : ""}`}>
       {review ? (
         <div ref={saved} tabIndex={-1} role="status" className="pt-5 outline-none">
-          <p className={`stamp mb-5 ml-1 text-xl ${review.verdict === "FRAUD" ? "stamp-BLOCK" : ""}`}>
+          <p className={`stamp mb-7 ml-1 text-xl [rotate:-4deg] ${review.verdict === "FRAUD" ? "stamp-BLOCK" : ""}`}>
             {review.verdict === "FRAUD" ? "Marked as fraud" : "Marked as genuine"} by{" "}
             {review.reviewer === "You" ? "you" : review.reviewer}
           </p>

@@ -44,7 +44,7 @@ const inWords = (slip: Slip, number: number) =>
 
 function Payment({ slip, number, choice }: { slip: Slip; number: number; choice?: Choice }) {
   return (
-    <section aria-label={`Payment ${number} of ${GAME.length}`} className="relative">
+    <section aria-label={`Payment ${number} of ${GAME.length}`}>
       <hr className="perforation my-5" />
       <p>
         Payment {number} of {GAME.length}
@@ -57,10 +57,11 @@ function Payment({ slip, number, choice }: { slip: Slip; number: number; choice?
         <Line name="This card usually pays">{money(slip.usualPaise)}</Line>
         <Line name="In this kind of shop">{money(slip.usualHerePaise)}</Line>
       </dl>
+      {/* The stamp has a line of its own, so it never covers an amount. */}
       {choice && (
-        <p className={`stamp absolute top-5 right-0 text-lg sm:text-xl ${choice === "STOP" ? "stamp-BLOCK" : ""}`}>
-          <span className="sr-only">Your answer: </span>
-          {DONE[choice]}
+        <p className="mt-3 flex items-center justify-between pr-2 pb-1">
+          Your answer
+          <span className={`stamp my-3 text-xl ${choice === "STOP" ? "stamp-BLOCK" : ""}`}>{DONE[choice]}</span>
         </p>
       )}
     </section>
