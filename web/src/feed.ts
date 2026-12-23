@@ -14,6 +14,8 @@ for (const event of ["wheel", "touchstart", "keydown", "pointerdown"]) window.ad
 export function feed(part: HTMLElement, machine: HTMLElement | null, linesPerSecond: number): void {
   stop();
   const slot = machine && getComputedStyle(machine).position === "fixed" ? machine.offsetHeight : 0;
+  // A quick visitor answers while the first paper is still coming out. Measure it where it will lie.
+  for (const move of part.closest(".prints")?.getAnimations?.() ?? []) move.finish();
   const { top, bottom } = part.getBoundingClientRect();
   const start = window.scrollY;
   // A long part starts at the top of the screen. The rest of it comes out when somebody scrolls.

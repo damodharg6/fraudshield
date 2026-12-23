@@ -20,12 +20,16 @@ const tray = (name: string) => within(screen.getByRole("region", { name }));
 /** The receipts in a tray, without the button that opens it on a small screen. */
 const inTray = (name: string) => tray(name).queryAllByRole("listitem");
 
+const scrolledTo = () => vi.mocked(Element.prototype.scrollIntoView).mock.instances.at(-1);
+
 test("a payment gets a decision, reasons and an answer", async () => {
   const user = userEvent.setup();
   render(<Desk system={system} />);
   await user.click(await screen.findByRole("button", { name: "₹85,500 online at night" }));
   await user.click(screen.getByRole("button", { name: "Pay" }));
   expect(await receipt().findByRole("heading", { name: "₹85,500.00" })).toBeTruthy();
+  // The page goes to the place of the receipt, because the receipt itself is still being printed.
+  await waitFor(() => expect(scrolledTo()).toBe(screen.getByRole("article").parentElement));
   expect(receipt().getByText("Stopped", { selector: "strong" })).toBeTruthy();
   expect(receipt().getByText("The amount is ₹85,500.00")).toBeTruthy();
   expect(receipt().getByRole("heading", { name: "Points to fraud" })).toBeTruthy();

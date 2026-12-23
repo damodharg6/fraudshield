@@ -93,6 +93,7 @@ function showReceipt() {
   requestAnimationFrame(() => {
     const receipt = document.getElementById("receipt");
     receipt?.focus({ preventScroll: true });
-    receipt?.scrollIntoView({ block: "start" });
+    // A new receipt is still inside the machine at this moment. The place where it will lie does not move.
+    receipt?.parentElement?.scrollIntoView({ block: "start" });
   });
 }

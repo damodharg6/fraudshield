@@ -12,4 +12,4 @@ vi.stubGlobal("IntersectionObserver", Watcher);
 vi.stubGlobal("ResizeObserver", Watcher);
 vi.stubGlobal("matchMedia", () => ({ matches: true })); // no motion
 vi.stubGlobal("scrollTo", () => {});
-Element.prototype.scrollIntoView = () => {};
+Element.prototype.scrollIntoView = vi.fn();
