@@ -32,7 +32,7 @@ export function Slip({
   children: ReactNode;
 }) {
   return (
-    <div className={`slip ${className}`} style={{ "--wide": wide, "--side": side, "--shift": "9rem" } as CSSProperties}>
+    <div className={`slip ${isStapled ? "pt-9" : ""} ${className}`} style={{ "--wide": wide, "--side": side, "--shift": "9rem" } as CSSProperties}>
       {isStapled && <Staple className={`top-2.5 -rotate-6 ${side === 1 ? "left-8" : "right-8"}`} />}
       {children}
     </div>
