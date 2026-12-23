@@ -37,7 +37,7 @@ function Row({ item, reason: { feature, weight }, most }: { item: Item; reason: 
       {weight !== null && (
         <span
           aria-hidden="true"
-          className={`blocks ${weight > 0 ? "" : "opacity-45"}`}
+          className={`blocks ${weight > 0 ? "" : "opacity-55"}`}
           style={{ width: Math.max(1, Math.round((Math.abs(weight) / most) * 10)) * 8 }}
         />
       )}

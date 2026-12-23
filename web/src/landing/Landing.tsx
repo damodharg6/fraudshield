@@ -16,26 +16,29 @@ const percent = (value: number, digits = 0) => `${(value * 100).toFixed(digits)}
 /** The whole page is one receipt. It starts with a game and ends torn off, with the commands to run the system. */
 export function Landing() {
   const [choices, setChoices] = useState<Choice[]>([]);
+  const [top, setTop] = useState<number | null>(null);
   const game = useRef<HTMLDivElement>(null);
   const machine = useRef<HTMLElement>(null);
+
+  function choose(choice: Choice) {
+    // The start of the paper stays where it is, so the next payment has to come out of the machine.
+    if (top === null) setTop(game.current!.offsetTop);
+    setChoices((before) => [...before, choice]);
+  }
+
   return (
     <main className="pb-[calc(var(--machine-height,5rem)+4rem)]">
-      <div className="first-screen">
-      <div ref={game} className="roll torn-top prints pt-3 pb-5">
-        <h1 className="text-[3.125rem] tracking-[-1px] max-[23rem]:text-[2.5rem] sm:text-[4.375rem]">FraudShield</h1>
-        <p className="mt-2 sm:text-lg">
-          It checks each card payment while it happens, and approves it, stops it or asks a person.
-        </p>
-        <p className="mt-2 font-bold sm:text-lg">Can you spot the stolen cards? Five payments, two keys.</p>
-        <Game choices={choices} machine={machine} />
+      <div className="first-screen" style={top === null ? undefined : { display: "block", paddingTop: top }}>
+        <div ref={game} className="roll torn-top prints pt-3 pb-5">
+          <h1 className="text-[3.125rem] tracking-[-1px] max-[23rem]:text-[2.5rem] sm:text-[4.375rem]">FraudShield</h1>
+          <p className="mt-2 sm:text-lg">
+            It checks each card payment while it happens, and approves it, stops it or asks a person.
+          </p>
+          <p className="mt-2 font-bold sm:text-lg">Can you spot the stolen cards? Five payments, two keys.</p>
+          <Game choices={choices} machine={machine} />
+        </div>
       </div>
-      </div>
-      <CardMachine
-        frame={machine}
-        game={game}
-        choices={choices}
-        onChoose={(choice) => setChoices((before) => [...before, choice])}
-      />
+      <CardMachine frame={machine} game={game} choices={choices} onChoose={choose} />
       <div className="roll torn-end prints pb-10">
         <Perforation />
         <WhatItDoes />

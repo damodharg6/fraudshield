@@ -35,7 +35,7 @@ export function Receipt({
   return (
     <article id="receipt" tabIndex={-1} aria-label={`Payment of ${amount}`} className={isNew ? "prints" : ""}>
       <div className={`roll torn-top w-full! pt-3 ${item.review ? "torn-end" : ""}`}>
-        <h2 className={`${amount.length > 10 ? "text-[2.5rem]" : "text-[3.125rem]"} sm:text-[3.75rem]`}>{amount}</h2>
+        <h2 className={`${amount.length > 10 ? "text-[2.5rem]" : "text-[3.125rem] max-[23rem]:text-[2.5rem]"} sm:text-[3.75rem]`}>{amount}</h2>
         <dl className="mt-1">
           <Line name="Shop">
             <span className="whitespace-normal">{decision.merchant}</span>

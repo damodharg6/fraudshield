@@ -28,7 +28,7 @@ export function Trays({
   const tray = (outcome: Outcome) => (
     <section aria-label={OUTCOME[outcome]} className="tray" data-shown={shown === outcome}>
       <h2 className="tray-name">
-        <span className="flex justify-between gap-3 max-lg:hidden">
+        <span className="flex justify-between gap-3 max-desk:hidden">
           {OUTCOME[outcome]}
           {outcome === "REVIEW" && waiting ? <span className="text-led">{waiting} waiting</span> : null}
         </span>
@@ -36,7 +36,7 @@ export function Trays({
           type="button"
           aria-expanded={shown === outcome}
           onClick={() => setShown(shown === outcome ? null : outcome)}
-          className="size-full cursor-pointer lg:hidden"
+          className="size-full cursor-pointer desk:hidden"
         >
           {OUTCOME[outcome]}
         </button>
@@ -65,7 +65,7 @@ export function Trays({
         {children}
         {tray("REVIEW")}
       </div>
-      <div className="desk-side lg:col-start-3">
+      <div className="desk-side desk:col-start-3">
         {tray("BLOCK")}
         {tray("APPROVE")}
       </div>

@@ -61,13 +61,13 @@ export function CardMachine({ system, onPaid }: { system: FraudSystem; onPaid: (
         className="machine"
         data-unfolded={isUnfolded}
       >
-        <div className="flex items-center gap-3 lg:sr-only">
+        <div className="flex items-center gap-3 desk:sr-only">
           <h2 id="machine-name" className="led dots grow text-xl">
             Card machine
           </h2>
           <button
             type="button"
-            className="key lg:hidden"
+            className="key desk:hidden"
             aria-expanded={isUnfolded}
             onClick={() => setUnfolded(!isUnfolded)}
           >

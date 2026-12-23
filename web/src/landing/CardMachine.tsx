@@ -22,9 +22,16 @@ export function CardMachine({
     <>
       <div aria-hidden="true" className="machine-back" />
       <aside ref={frame} aria-label="Card machine" className="machine">
-        <div className="flex items-center gap-x-5 gap-y-2">
-          <p className="led dots grow text-xl whitespace-nowrap sm:text-[1.875rem]">
-            {isPlaying ? `Payment ${choices.length + 1} of ${GAME.length}` : "FraudShield"}
+        <div className="flex items-center gap-x-3 sm:gap-x-5">
+          <p className="led dots grow px-2 text-xl whitespace-nowrap sm:px-3 sm:text-[1.875rem]">
+            {isPlaying ? (
+              <>
+                <span className="max-[23rem]:hidden">Payment </span>
+                {choices.length + 1} of {GAME.length}
+              </>
+            ) : (
+              "FraudShield"
+            )}
           </p>
           {!isPlaying && (
             <nav aria-label="Main" className="hidden gap-5 md:flex">
@@ -45,7 +52,7 @@ export function CardMachine({
           </a>
         </div>
         {isPlaying && (
-          <div className="mt-3 grid grid-cols-2 gap-3 pb-1 sm:text-lg">
+          <div className="mt-3 grid grid-cols-2 gap-3 pb-1 max-[23rem]:text-[0.9375rem] sm:text-lg">
             <button type="button" className="key key-light px-2" onClick={() => onChoose("LET")}>
               Let it through
             </button>

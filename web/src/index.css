@@ -15,6 +15,7 @@
  * top, so the paper comes out of it when somebody scrolls. The printer has two inks: black, and red for "stopped".
  */
 @theme {
+  --breakpoint-desk: 76rem; /* from here the trays fit beside the receipt */
   --font-sans: "Sometype Mono Variable", ui-monospace, monospace;
   --font-dots: "Rupee Dots", "Doto Variable", "Sometype Mono Variable", monospace;
   --color-counter: #f5a800;
@@ -84,6 +85,13 @@
 @media (min-width: 40rem) {
   body {
     font-size: 1.0625rem;
+  }
+}
+
+/* A large monitor gets a larger receipt. 125% keeps the dots on whole pixels. */
+@media (min-width: 110rem) and (min-height: 56rem) {
+  html {
+    font-size: 125%;
   }
 }
 
@@ -376,7 +384,6 @@
     width: var(--roll);
     margin-inline: auto;
     padding-block: 1.25rem calc(var(--machine-height, 5rem) + 3.5rem);
-    --machine-width: 78rem;
   }
   .desk-name {
     grid-column: 1 / -1;
@@ -506,12 +513,13 @@
   }
 
   /* Wide screens: the receipt in the middle, trays at both sides, and all keys in view. */
-  @media (min-width: 64rem) {
+  @media (min-width: 76rem) {
     .desk {
       grid-template-columns: minmax(0, 1fr) minmax(0, 34rem) minmax(0, 1fr);
       gap: 0 clamp(1.25rem, 3vw, 3.5rem);
       width: 100%;
       max-width: 92rem;
+      --machine-width: 78rem;
       padding-inline: clamp(1rem, 2.5vw, 2.5rem);
     }
     .desk-side {

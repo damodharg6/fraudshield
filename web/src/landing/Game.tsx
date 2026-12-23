@@ -49,7 +49,7 @@ function Payment({ slip, number, choice }: { slip: Slip; number: number; choice?
       <p>
         Payment {number} of {GAME.length}
       </p>
-      <p className="dots text-[3.125rem] sm:text-[3.75rem]">{money(slip.amountPaise)}</p>
+      <p className="dots text-[3.125rem] max-[23rem]:text-[2.5rem] sm:text-[3.75rem]">{money(slip.amountPaise)}</p>
       <dl className="mt-2">
         <Line name="Shop">{categoryName(slip.category)}</Line>
         <Line name="Time">{when(slip.paidAt)}</Line>
@@ -58,7 +58,7 @@ function Payment({ slip, number, choice }: { slip: Slip; number: number; choice?
         <Line name="In this kind of shop">{money(slip.usualHerePaise)}</Line>
       </dl>
       {choice && (
-        <p className={`stamp absolute top-6 right-0 text-xl sm:text-2xl ${choice === "STOP" ? "stamp-BLOCK" : ""}`}>
+        <p className={`stamp absolute top-5 right-0 text-lg sm:text-xl ${choice === "STOP" ? "stamp-BLOCK" : ""}`}>
           <span className="sr-only">Your answer: </span>
           {DONE[choice]}
         </p>
