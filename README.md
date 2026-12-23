@@ -5,10 +5,21 @@
 FraudShield decides on a card payment while it happens. It gives each payment a chance of fraud, then **approves** it,
 **stops** it or **asks a person**, and it says why.
 
-**[Try it in your browser](https://fraudshield-two-theta.vercel.app/)**. The page has a one-minute film and the review
-desk with the real model. Nothing to install. All cards and payments are simulated.
+**[Try it in your browser](https://fraudshield-two-theta.vercel.app/)**. Nothing to install. All cards and payments are
+simulated.
 
-[![The review desk: a payment of ₹85,500 at night is stopped, with the reasons and the card's last 50 payments](docs/images/review-desk.png)](https://fraudshield-two-theta.vercel.app/desk.html)
+The website is one long till receipt, and it comes out of a card machine at the bottom of the screen. It starts with a
+game: five real decisions of the model, and you say which payments to let through and which to stop. Then it prints what
+you did, what the model did and what was true. The model gets one of the five wrong, and it asks a person about another.
+
+[![The game on the website: a payment of ₹28,755 at a restaurant, and a card machine with the keys "Let it through" and "Stop it"](docs/images/game.png)](https://fraudshield-two-theta.vercel.app/)
+
+At the **[review desk](https://fraudshield-two-theta.vercel.app/desk.html)** you make your own payments with the card
+machine. The real model decides in your browser, and each receipt says why. Earlier receipts lie in three trays:
+approved, stopped, and waiting for a person. There is also a
+[one-minute film](https://fraudshield-two-theta.vercel.app/film/demo.mp4).
+
+[![The review desk: the receipt of a payment of ₹85,500 at night is stamped "Stopped", with the reasons, between the trays with earlier receipts](docs/images/review-desk.png)](https://fraudshield-two-theta.vercel.app/desk.html)
 
 ## Results
 
@@ -109,7 +120,7 @@ waits until everything is healthy. `make demo` sends the payments of 24 simulate
 | [`decision-service`](decision-service) | Facts, score, decision, reviews and the audit trail |
 | [`payment-events`](payment-events) | The message that both services share |
 | [`ml`](ml) | Data, both models, training, and the model service |
-| [`web`](web) | Landing page and review desk |
+| [`web`](web) | The website with the game, and the review desk |
 | [`monitoring`](monitoring), [`loadtest`](loadtest) | Dashboard, alerts and load test |
 | [`paper`](paper) | The paper: LaTeX source, and the program that fills in the measured numbers |
 | [`docs/adr`](docs/adr) | Why each big choice was made, and what it costs |
