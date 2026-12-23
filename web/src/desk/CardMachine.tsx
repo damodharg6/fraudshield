@@ -77,7 +77,7 @@ export function CardMachine({ system, onPaid }: { system: FraudSystem; onPaid: (
         <div className="machine-keys">
           <label className="led amount">
             Amount in rupees
-            <span className="dots flex text-[2.5rem]">
+            <span className="dots flex text-[2.5rem] min-[80rem]:max-[88rem]:text-[1.875rem]">
               <span aria-hidden="true">₹</span>
               <input
                 className="w-full min-w-0 outline-offset-0"
