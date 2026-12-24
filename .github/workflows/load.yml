@@ -17,7 +17,7 @@ jobs:
           persist-credentials: false
       - run: make up
       - run: docker pull --quiet grafana/k6:2.4.0
-      - run: python3 scripts/load.py
+      - run: python3 operations/scripts/load.py
       - run: cat docs/results/load.json
       - run: docker compose logs --tail 200
         if: failure()

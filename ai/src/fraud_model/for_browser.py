@@ -2,7 +2,7 @@
 
 python -m fraud_model.for_browser
 
-It writes the trees, the transformer's weights and the cut-offs to web/public/model/.
+It writes the trees, the transformer's weights and the cut-offs to frontend/public/model/.
 """
 
 import json
@@ -13,7 +13,7 @@ import torch
 
 from fraud_model.train import MODEL, ROOT, WORK
 
-FOLDER = ROOT / "web" / "public" / "model"
+FOLDER = ROOT / "frontend" / "public" / "model"
 # The lines of a tree that the browser needs, and how many digits. None keeps whole numbers as they are.
 NEEDED = {
     "split_feature": None,

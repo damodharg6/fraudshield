@@ -3,8 +3,8 @@
 import json
 from pathlib import Path
 
-FOLDER = Path(__file__).resolve().parents[1] / "docs"
-WEBSITE = FOLDER.parent / "web" / "src" / "landing" / "results.json"
+FOLDER = Path(__file__).resolve().parents[2] / "docs"
+WEBSITE = FOLDER.parent / "frontend" / "src" / "landing" / "results.json"
 NAMES = {
     "rules": "Simple rules (used when the model is down)",
     "baseline": "Logistic regression",

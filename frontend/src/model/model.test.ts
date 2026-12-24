@@ -30,7 +30,7 @@ test("the browser gives the same chance and the same reasons as Python", () => {
 });
 
 test("the browser gives the same features as Python, for 600 payments", () => {
-  const [head, ...lines] = read("../../../decision-service/src/test/resources/feature-examples.csv")
+  const [head, ...lines] = read("../../../backend/decision-service/src/test/resources/feature-examples.csv")
     .toString()
     .trim()
     .split("\n");

@@ -1,4 +1,4 @@
-# Builds one of the Java services: docker build --build-arg SERVICE=payment-api .
+# Builds one of the Java services: docker build --build-arg SERVICE=payment-api backend
 FROM eclipse-temurin:25-jdk-noble AS build
 WORKDIR /build
 COPY .mvn .mvn

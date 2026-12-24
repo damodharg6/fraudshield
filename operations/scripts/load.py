@@ -1,8 +1,8 @@
 """How many payments a second can it decide, and what happens when a part stops? Needs "make up" first.
 
-python3 scripts/load.py          both tests, about 6 minutes
-python3 scripts/load.py speed    more and more payments a second, until decisions get slow
-python3 scripts/load.py failures stop one part after the other while payments keep coming
+python3 operations/scripts/load.py          both tests, about 6 minutes
+python3 operations/scripts/load.py speed    more and more payments a second, until decisions get slow
+python3 operations/scripts/load.py failures stop one part after the other while payments keep coming
 
 It writes docs/results/load.json. The payments are new and simulated, and they stay in the database.
 """
@@ -18,9 +18,9 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 RESULTS = ROOT / "docs" / "results" / "load.json"
-CARDS = ROOT / "loadtest" / "cards.json"
+CARDS = ROOT / "operations" / "loadtest" / "cards.json"
 COMPOSE = os.environ.get("COMPOSE", "docker compose").split()
 K6 = "grafana/k6:2.4.0"
 RATES = (50, 100, 200, 300, 400, 500, 600)
@@ -40,14 +40,14 @@ def sql(query: str) -> list[str]:
 
 
 def write_cards() -> None:
-    lines = (ROOT / "payment-api/src/main/resources/db/migration/V2__simulated_cards.sql").read_text()
+    lines = (ROOT / "backend/payment-api/src/main/resources/db/migration/V2__simulated_cards.sql").read_text()
     cards = [[c, float(lat), float(long)] for c, lat, long in re.findall(r"\('(card-\d+)', ([-\d.]+), ([-\d.]+)\)", lines)]
     CARDS.write_text(json.dumps(cards))
 
 
 def send(run: str, rate: int, seconds: int) -> dict:
     """Send payments, wait until all of them have a decision, and measure both."""
-    command = ["docker", "run", "--rm", "--network", "fraudshield_default", "-v", f"{ROOT / 'loadtest'}:/loadtest:ro"]
+    command = ["docker", "run", "--rm", "--network", "fraudshield_default", "-v", f"{ROOT / 'operations' / 'loadtest'}:/loadtest:ro"]
     command += ["-e", f"RUN={run}", "-e", f"RATE={rate}", "-e", f"DURATION={seconds}s", K6, "run", "--quiet"]
     done = subprocess.run([*command, "/loadtest/payments.js"], capture_output=True, text=True, check=False)
     found = re.search(r"RESULT (.+)", done.stdout)

@@ -20,7 +20,7 @@ RESULT = ROOT / "docs" / "results" / "timing.json"
 
 def main() -> None:
     model = LiveModel(MODEL)
-    examples = json.loads((ROOT / "ml" / "tests" / "live_examples.json").read_text())
+    examples = json.loads((ROOT / "ai" / "tests" / "live_examples.json").read_text())
     questions = [(np.array(e["features"]), [Step(**step) for step in e["history"]]) for e in examples]
 
     def measure(part: Callable[[int], object]) -> dict[str, float]:

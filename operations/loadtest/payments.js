@@ -1,4 +1,4 @@
-// Sends new payments of 999 simulated cards at a steady rate. scripts/load.py starts it.
+// Sends new payments of 999 simulated cards at a steady rate. operations/scripts/load.py starts it.
 import { check } from "k6";
 import http from "k6/http";
 

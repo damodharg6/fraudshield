@@ -33,8 +33,8 @@ import polars as pl
 REPOSITORY = "https://github.com/namebrandon/Sparkov_Data_Generation.git"
 COMMIT = "b5eb45c89d36f2aa4ef16044a42945bed8b96d93"
 ROOT = Path(__file__).resolve().parents[3]
-GENERATOR = Path(os.environ.get("SPARKOV_FOLDER", ROOT / "data" / "sparkov"))
-OUTPUT = ROOT / "data" / "payments.parquet"
+GENERATOR = Path(os.environ.get("SPARKOV_FOLDER", ROOT / "ai" / "data" / "sparkov"))
+OUTPUT = ROOT / "ai" / "data" / "payments.parquet"
 CUSTOMERS_PER_PIECE = 100
 RUPEES_PER_DOLLAR = 90  # Sparkov makes US dollars. One fixed rate, so the data never changes.
 Piece = tuple[Path, str, Path, datetime, datetime, Path, int, int, int]
@@ -182,7 +182,7 @@ def main() -> int:
     output = options.output.resolve()
 
     get_generator()
-    with tempfile.TemporaryDirectory(dir=ROOT / "data") as name:
+    with tempfile.TemporaryDirectory(dir=ROOT / "ai" / "data") as name:
         work = Path(name)
         generate(options.customers, options.start, options.end, options.seed, work)
         payments = combine(work, output)

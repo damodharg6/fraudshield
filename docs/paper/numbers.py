@@ -1,4 +1,4 @@
-"""Write paper/numbers.tex from the measured files in docs/results/. "make results" runs it.
+"""Write docs/paper/numbers.tex from the measured files in docs/results/. "make results" runs it.
 
 The paper has no number of ours typed by hand. A new measurement changes the paper with it.
 """
@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-RESULTS = HERE.parent / "docs" / "results"
+RESULTS = HERE.parent / "results"
 MODELS = {
     "rules": "Rules (fallback)",
     "baseline": "Logistic regression",

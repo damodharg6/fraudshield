@@ -40,8 +40,8 @@ Measured on 269,100 payments from three months the models never saw.
 Every number comes from a script that you can run again. The method, more numbers and what is still weak are in
 [docs/results.md](docs/results.md).
 
-**[Read the paper (PDF)](web/public/fraudshield-paper.pdf)**, written in the IEEE format. It has not been reviewed or
-published. It compares FraudShield with five published papers, and its source is in [`paper`](paper).
+**[Read the paper (PDF)](frontend/public/fraudshield-paper.pdf)**, written in the IEEE format. It has not been reviewed or
+published. It compares FraudShield with five published papers, and its source is in [`docs/paper`](docs/paper).
 
 ## What is different here
 
@@ -112,19 +112,25 @@ waits until everything is healthy. `make demo` sends the payments of 24 simulate
 | `make data train export` | Makes the payments and trains everything again |
 | `make down` | Stops everything and keeps the data |
 
-## Where things are
+## The folders
 
-| Folder | What |
-| --- | --- |
-| [`payment-api`](payment-api) | Accepts payments once, and sends them on through an outbox |
-| [`decision-service`](decision-service) | Facts, score, decision, reviews and the audit trail |
-| [`payment-events`](payment-events) | The message that both services share |
-| [`ml`](ml) | Data, both models, training, and the model service |
-| [`web`](web) | The website with the game, and the review desk |
-| [`monitoring`](monitoring), [`loadtest`](loadtest) | Dashboard, alerts and load test |
-| [`paper`](paper) | The paper: LaTeX source, and the program that fills in the measured numbers |
-| [`docs/adr`](docs/adr) | Why each big choice was made, and what it costs |
-| [`docs/questions.md`](docs/questions.md) | Short answers to common questions about the design |
+```text
+fraudshield/
+├── frontend/        the till-receipt website with the game, and the review desk (React)
+├── backend/         Java: takes payments, decides on them, and keeps the audit trail
+│   ├── payment-api/        accepts each payment once and sends it on through an outbox
+│   ├── decision-service/   facts, score, decision and reviews
+│   └── payment-events/     the message that both services share
+├── ai/              Python: simulated payments, both models, training, and the model service
+├── operations/      dashboard, alerts, load test, and the tests of the running system
+├── docs/            results, big choices with their cost, questions, and the paper
+├── compose.yaml     starts everything together
+├── Makefile         one short command for every job
+└── .env.example     the names of the settings; your own .env stays on your computer
+```
+
+Good places to start reading: [why each big choice was made](docs/adr) and
+[short answers to common questions about the design](docs/questions.md).
 
 **The code is split so that parts can be exchanged.** The decision service asks a `Scorer` and does not know if the
 model or the rules answer. The history of a card is behind `CardHistory`, and the desk works with any `FraudSystem`: the

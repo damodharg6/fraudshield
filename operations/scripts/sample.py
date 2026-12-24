@@ -13,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
 
-FILE = Path(__file__).resolve().parents[1] / "web" / "public" / "practice.json"
+FILE = Path(__file__).resolve().parents[2] / "frontend" / "public" / "practice.json"
 API = f"http://127.0.0.1:{os.environ.get('API_PORT', '8020')}"
 DECISIONS = f"http://127.0.0.1:{os.environ.get('DECISION_PORT', '8021')}"
 
@@ -37,7 +37,7 @@ def read() -> dict:
 
 
 def block_from() -> float:
-    model = FILE.parents[2] / "ml" / "model" / "model.json"
+    model = FILE.parents[2] / "ai" / "model" / "model.json"
     return json.loads(model.read_text())["block_from"]
 
 

@@ -18,8 +18,8 @@ from fraud_model.schema import CATEGORIES, FEATURES, HISTORY, Floats, Ints
 from fraud_model.scores import choose_review_cutoff
 from fraud_model.train import MODEL, ROOT, SEED, WORK, Data
 
-LIVE_EXAMPLES = ROOT / "ml" / "tests" / "live_examples.json"
-JAVA_EXAMPLES = ROOT / "decision-service" / "src" / "test" / "resources" / "feature-examples.csv"
+LIVE_EXAMPLES = ROOT / "ai" / "tests" / "live_examples.json"
+JAVA_EXAMPLES = ROOT / "backend" / "decision-service" / "src" / "test" / "resources" / "feature-examples.csv"
 REVIEWS_PER_1000 = 1.0  # how many payments people have time to check
 LARGEST_DIFFERENCE = 1e-4
 

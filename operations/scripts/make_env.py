@@ -21,5 +21,5 @@ def make_env(folder: Path) -> bool:
 
 
 if __name__ == "__main__":
-    if make_env(Path(__file__).resolve().parent.parent):
+    if make_env(Path(__file__).resolve().parents[2]):
         print("Created .env with new random passwords", file=sys.stderr)

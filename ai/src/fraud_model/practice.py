@@ -15,8 +15,8 @@ from fraud_model.train import DATA, MODEL, ROOT, SEED, WORK, Data
 
 CARDS = 24
 NEW_PAYMENTS = 9  # after 50 earlier ones
-SAMPLE = ROOT / "web" / "public" / "practice.json"
-EXAMPLES = ROOT / "web" / "src" / "model" / "examples.json"
+SAMPLE = ROOT / "frontend" / "public" / "practice.json"
+EXAMPLES = ROOT / "frontend" / "src" / "model" / "examples.json"
 
 
 def main() -> int:

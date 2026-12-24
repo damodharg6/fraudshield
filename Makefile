@@ -19,7 +19,7 @@ export COMPOSE := $(shell docker compose version >/dev/null 2>&1 && echo "docker
 port = $(or $(shell sed -n 's/^$(1)_PORT=//p' .env),$(2))
 
 TRAIN_STEPS := rules baseline lightgbm transformer mix certainty seeds
-PYTHON_ML = cd ml && uv run -q python -m
+PYTHON_ML = cd ai && uv run -q python -m
 
 .PHONY: help up monitoring down reset demo logs env smoke e2e load test test-unit test-ml check-ml web test-web data train export timing history results
 help: ## Show the commands
@@ -43,45 +43,45 @@ reset: ## Stop everything and DELETE its data (simulated payments and decisions)
 	$(COMPOSE) --profile monitoring down --volumes
 
 demo: ## Send the sample payments, so the review desk has work
-	python3 scripts/sample.py
+	python3 operations/scripts/sample.py
 
 logs: ## Follow the logs
 	$(COMPOSE) logs --follow
 
 env:
-	@python3 scripts/make_env.py
+	@python3 operations/scripts/make_env.py
 
 smoke: ## Write to and read from PostgreSQL, Redis and Kafka
-	@scripts/smoke.sh
+	@operations/scripts/smoke.sh
 
 e2e: ## Send the sample through the running system and compare every score with training
-	python3 scripts/e2e.py
+	python3 operations/scripts/e2e.py
 
 load: ## Measure the speed, then stop one part after the other (about 6 minutes)
-	python3 scripts/load.py
+	python3 operations/scripts/load.py
 	@$(MAKE) --no-print-directory results
 
 test-unit: ## Fast tests, no Docker needed
-	python3 -m unittest discover -s tests
-	./mvnw -B -ntp test
+	python3 -m unittest discover -s operations/tests
+	cd backend && ./mvnw -B -ntp test
 
 test-ml: ## Tests of the data, features and models
-	cd ml && uv run -q pytest -q
+	cd ai && uv run -q pytest -q
 
 check-ml: ## Style and types of the Python code
-	cd ml && uv run -q ruff check . && uv run -q ruff format --check . && uv run -q mypy
+	cd ai && uv run -q ruff check . && uv run -q ruff format --check . && uv run -q mypy
 
 web: ## Install the packages of the website
-	cd web && npm ci --no-fund --no-audit
+	cd frontend && npm ci --no-fund --no-audit
 
 test-web: ## Types, style and tests of the website
-	cd web && npm run check && npm test
+	cd frontend && npm run check && npm test
 
 data: ## Make the simulated payments (about 5 minutes)
 	$(PYTHON_ML) fraud_model.generate
 
 train: ## Train and compare all models (about 7 minutes)
-	@for step in $(TRAIN_STEPS); do (cd ml && uv run -q python -m fraud_model.train $$step) || exit 1; done
+	@for step in $(TRAIN_STEPS); do (cd ai && uv run -q python -m fraud_model.train $$step) || exit 1; done
 
 export: ## Write the files for the live service and measure them
 	$(PYTHON_ML) fraud_model.export
@@ -99,11 +99,11 @@ history: ## Train the transformer with shorter card histories (about 9 minutes, 
 	@$(MAKE) --no-print-directory results
 
 results: ## Write docs/results.md and the numbers of the paper from the measured files
-	python3 scripts/write_results.py
-	python3 paper/numbers.py
+	python3 operations/scripts/write_results.py
+	python3 docs/paper/numbers.py
 
 test: ## All tests, with real containers
-	python3 -m unittest discover -s tests
-	./mvnw -B -ntp -T 2 verify
+	python3 -m unittest discover -s operations/tests
+	cd backend && ./mvnw -B -ntp -T 2 verify
 
 endif
