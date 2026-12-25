@@ -49,7 +49,7 @@ function Payment({ slip, number, choice }: { slip: Slip; number: number; choice?
       <p>
         Payment {number} of {GAME.length}
       </p>
-      <p className="dots text-[3.125rem] max-[23rem]:text-[2.5rem] sm:text-[3.75rem]">{money(slip.amountPaise)}</p>
+      <p className="figure text-[3.125rem] max-[23rem]:text-[2.5rem] sm:text-[3.75rem]">{money(slip.amountPaise)}</p>
       <dl className="mt-2">
         <Line name="Shop">{categoryName(slip.category)}</Line>
         <Line name="Time">{when(slip.paidAt)}</Line>

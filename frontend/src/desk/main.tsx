@@ -25,7 +25,7 @@ function Page() {
         {isPublicSite
           ? "FraudShield, practice version: the real model runs in your browser, on simulated payments. "
           : "FraudShield, live version, connected to the services on this computer. "}
-        <a className="link" href="index.html">
+        <a className="link whitespace-nowrap" href="index.html">
           About the project
         </a>
       </p>

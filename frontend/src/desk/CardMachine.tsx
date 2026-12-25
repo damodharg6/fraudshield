@@ -62,7 +62,7 @@ export function CardMachine({ system, onPaid }: { system: FraudSystem; onPaid: (
         data-unfolded={isUnfolded}
       >
         <div className="flex items-center gap-3 desk:sr-only">
-          <h2 id="machine-name" className="led dots grow text-xl">
+          <h2 id="machine-name" className="led figure grow text-xl">
             Card machine
           </h2>
           <button
@@ -77,7 +77,7 @@ export function CardMachine({ system, onPaid }: { system: FraudSystem; onPaid: (
         <div className="machine-keys">
           <label className="led amount">
             Amount in rupees
-            <span className="dots flex text-[2.5rem] min-[80rem]:max-[88rem]:text-[1.875rem]">
+            <span className="figure flex text-[2.5rem] min-[80rem]:max-[88rem]:text-[1.875rem]">
               <span aria-hidden="true">₹</span>
               <input
                 className="w-full min-w-0 outline-offset-0"

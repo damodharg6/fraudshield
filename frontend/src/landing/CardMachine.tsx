@@ -23,7 +23,7 @@ export function CardMachine({
       <div aria-hidden="true" className="machine-back" />
       <aside ref={frame} aria-label="Card machine" className="machine">
         <div className="flex items-center gap-x-3 sm:gap-x-5">
-          <p className="led dots grow px-2 text-xl whitespace-nowrap sm:px-3 sm:text-[1.875rem]">
+          <p className="led figure grow px-2 text-xl whitespace-nowrap sm:px-3 sm:text-[1.875rem]">
             {isPlaying ? (
               <>
                 <span className="max-[23rem]:hidden">Payment </span>

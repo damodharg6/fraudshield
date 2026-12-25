@@ -63,11 +63,7 @@ await stage.route("**/stage.html", (route) =>
 await stage.goto(`${SITE}/stage.html`);
 await stage.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue("--color-counter"));
 await stage.evaluate(() =>
-  Promise.all(
-    ["900 80px 'Doto Variable'", "400 30px 'Sometype Mono Variable'", "700 30px 'Sometype Mono Variable'"].map((font) =>
-      document.fonts.load(font),
-    ),
-  ),
+  Promise.all(["400", "700"].map((weight) => document.fonts.load(`${weight} 30px 'Archivo Variable'`, "a₹"))),
 );
 
 const frames = [];
@@ -173,7 +169,7 @@ async function card(html, seconds) {
   if (seconds) await hold(seconds);
 }
 
-const paper = (title, text) => `<div class="roll torn-top"><h1 class="dots">${title}</h1><div>${text}</div></div>`;
+const paper = (title, text) => `<div class="roll torn-top"><h1>${title}</h1><div>${text}</div></div>`;
 const button = (name) => desk.getByRole("button", { name, exact: true });
 const receipt = desk.locator("#receipt");
 const stamp = (words) => receipt.locator("strong.stamp").filter({ hasText: new RegExp(`^${words}$`) });

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { categoryName, money, OUTCOME, percent as chanceOf, when } from "../desk/words";
 import { DESIGN_NOTES, PAPER, PROFILE, REPOSITORY, RESULTS } from "../links";
 import { Heading, Line, Perforation, Slip, Staple } from "../paper";
@@ -160,7 +160,7 @@ function Doubtful() {
     >
       <Staple className="top-3 left-3 -rotate-12" />
       <p className="mt-3 font-bold">{OUTCOME[DOUBTFUL.outcome]}</p>
-      <p className="dots text-[2.5rem]">{money(DOUBTFUL.amountPaise)}</p>
+      <p className="figure text-[2.5rem]">{money(DOUBTFUL.amountPaise)}</p>
       <p>
         {categoryName(DOUBTFUL.category)}, {when(DOUBTFUL.paidAt)}
       </p>
@@ -215,7 +215,7 @@ function Path() {
       <ol className="mt-6 space-y-6">
         {STEPS.map((step, index) => (
           <li key={step.name} className="grid grid-cols-[3ch_1fr]">
-            <span aria-hidden="true" className="dots text-[1.875rem]">
+            <span aria-hidden="true" className="figure text-[1.875rem]">
               {index + 1}
             </span>
             <div>
@@ -383,6 +383,16 @@ const COMMANDS = [
   { type: "make demo", does: "Sends the payments of 24 simulated cards, so the desk has work." },
 ];
 
+/** Lets a long address break after a slash and not in the middle of a word. */
+function breakAfterSlash(text: string) {
+  return text.split(/(?<=\/)(?=\w)/).map((part, index) => (
+    <Fragment key={index}>
+      {index > 0 && <wbr />}
+      {part}
+    </Fragment>
+  ));
+}
+
 function RunIt() {
   const [message, setMessage] = useState<string | null>(null);
 
@@ -405,7 +415,7 @@ function RunIt() {
       <dl className="mt-6 space-y-3">
         {COMMANDS.map(({ type, does }) => (
           <div key={type}>
-            <dt className="font-bold [overflow-wrap:anywhere]">{type}</dt>
+            <dt className="font-bold">{breakAfterSlash(type)}</dt>
             <dd>{does}</dd>
           </div>
         ))}
@@ -440,9 +450,9 @@ function RunIt() {
       </dl>
       <p className="mt-4">The paper is written in the IEEE format. It has not been reviewed or published by a journal.</p>
       <footer className="mt-4">
-        A portfolio project by{" "}
+        Developed by{" "}
         <a className="link" href={PROFILE}>
-          Damodhar
+          Giddaluru Damodhar
         </a>
         . All cards, people and payments are simulated.
       </footer>

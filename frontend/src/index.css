@@ -1,14 +1,5 @@
 @import "tailwindcss";
-@import "@fontsource-variable/doto/wght.css";
-@import "@fontsource-variable/sometype-mono/wght.css";
-
-/* Doto has no ₹, so this one sign is drawn on the same grid of dots. See fonts/make-rupee.py. */
-@font-face {
-  font-family: "Rupee Dots";
-  src: url("./fonts/rupee-dots.woff2") format("woff2");
-  font-weight: 100 900;
-  unicode-range: U+20B9;
-}
+@import "@fontsource-variable/archivo/wght.css";
 
 /*
  * One long till roll on a marigold shop counter. A card machine stands at the bottom of the screen with its slot on
@@ -16,8 +7,7 @@
  */
 @theme {
   --breakpoint-desk: 80rem; /* from here the trays fit beside the receipt */
-  --font-sans: "Sometype Mono Variable", ui-monospace, monospace;
-  --font-dots: "Rupee Dots", "Doto Variable", "Sometype Mono Variable", monospace;
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
   --color-counter: #f5a800;
   --color-tray: #dc9100;
   --color-paper: #ffffff;
@@ -55,7 +45,7 @@
     background: var(--color-counter);
     color: var(--color-ink);
     font-size: 1rem;
-    font-weight: 470;
+    font-variant-numeric: tabular-nums; /* amounts stand exactly below each other */
     line-height: 1.5;
     overflow-x: clip;
   }
@@ -65,13 +55,17 @@
   }
   h1,
   h2 {
-    font-family: var(--font-dots);
-    font-weight: 900;
-    line-height: 1.05;
+    font-weight: 750;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
   h3 {
     font-weight: 700;
+  }
+  p,
+  dd {
+    text-wrap: pretty; /* no single word on the last line */
   }
   :focus-visible {
     outline: 3px solid var(--color-ink);
@@ -88,7 +82,7 @@
   }
 }
 
-/* A large monitor gets a larger receipt. 125% keeps the dots on whole pixels. */
+/* A large monitor gets a larger receipt. */
 @media (min-width: 110rem) and (min-height: 56rem) {
   html {
     font-size: 125%;
@@ -96,12 +90,11 @@
 }
 
 @layer components {
-  /* Sizes in steps of 10px keep every dot on whole pixels. */
-  .dots {
-    font-family: var(--font-dots);
-    font-weight: 900;
-    line-height: 1.05;
-    letter-spacing: -0.01em;
+  /* The large amounts. */
+  .figure {
+    font-weight: 750;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
   }
 
   .roll {
@@ -247,8 +240,8 @@
     background: var(--color-ink);
     color: var(--color-paper);
     box-shadow:
-      -0.3ch 0 0 var(--color-ink),
-      0.3ch 0 0 var(--color-ink);
+      -0.12em 0 0 var(--color-ink),
+      0.12em 0 0 var(--color-ink);
   }
 
   .stamp {

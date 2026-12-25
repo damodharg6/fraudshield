@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/damodharg6/fraudshield/actions/workflows/ci.yml/badge.svg)](https://github.com/damodharg6/fraudshield/actions/workflows/ci.yml)
 
+Developed by [Giddaluru Damodhar](https://github.com/damodharg6) · [MIT License](LICENSE)
+
 FraudShield decides on a card payment while it happens. It gives each payment a chance of fraud, then **approves** it,
 **stops** it or **asks a person**, and it says why.
 
@@ -144,3 +146,11 @@ live services, or the model in the browser.
 - The shop gets "accepted" at once and the decision a few milliseconds later. A card terminal needs both in one answer.
 - One Kafka broker and one database: losing a disk loses data.
 - The review desk has no login.
+
+## License
+
+The code has the [MIT License](LICENSE). The customers, shops and spending habits come from the
+[Sparkov generator](https://github.com/namebrandon/Sparkov_Data_Generation), which has the MIT License too. The website
+uses the font [Archivo](https://github.com/Omnibus-Type/Archivo) under the SIL Open Font License.
+
+Developed by [Giddaluru Damodhar](https://github.com/damodharg6), final-year B.Tech student in Computer Science.
